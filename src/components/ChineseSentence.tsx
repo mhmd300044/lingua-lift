@@ -1,4 +1,4 @@
-import { Flashcard } from "@/data/flashcards";
+import { Flashcard, wordColors } from "@/data/flashcards";
 
 interface ChineseSentenceProps {
   flashcard: Flashcard;
@@ -6,12 +6,29 @@ interface ChineseSentenceProps {
 }
 
 const ChineseSentence = ({ flashcard, showAnswer }: ChineseSentenceProps) => {
-  const { chineseCharacters, chinesePinyin, missingWordIndex } = flashcard;
+  const { chineseCharacters, chinesePinyin, missingWordIndex, wordMappings } = flashcard;
+
+  const getWordColor = (index: number): string | undefined => {
+    if (!showAnswer) return undefined;
+    
+    // Find the mapping for this index
+    const mapping = wordMappings[index];
+    if (!mapping) return undefined;
+    
+    // Use the answer color (red/pink) for the missing word
+    if (index === missingWordIndex) {
+      return wordColors[4]; // Pink/Red for answer
+    }
+    
+    // Use other colors for other words
+    const colorIndex = index % 4; // Use first 4 colors for non-answer words
+    return wordColors[colorIndex];
+  };
 
   return (
     <div className="flex flex-col items-center gap-2 animate-fade-in">
       {/* Pinyin row */}
-      <div className="flex items-center gap-1 text-xl font-medium text-muted-foreground font-body">
+      <div className="flex items-center gap-1 text-xl font-medium font-body">
         {chinesePinyin.map((pinyin, index) => {
           const isMissing = index === missingWordIndex;
           const isPunctuation = pinyin === "。" || pinyin === "，" || pinyin === "！" || pinyin === "？";
@@ -24,12 +41,15 @@ const ChineseSentence = ({ flashcard, showAnswer }: ChineseSentenceProps) => {
             );
           }
 
+          const color = getWordColor(index);
+
           return (
             <span
               key={index}
               className={`transition-colors duration-300 ${
-                isMissing && showAnswer ? "text-answer font-semibold" : ""
-              } ${isMissing && !showAnswer ? "opacity-0" : ""}`}
+                isMissing && !showAnswer ? "opacity-0" : ""
+              }`}
+              style={showAnswer && color ? { color, fontWeight: isMissing ? 600 : 500 } : undefined}
             >
               {pinyin}
             </span>
@@ -62,14 +82,15 @@ const ChineseSentence = ({ flashcard, showAnswer }: ChineseSentenceProps) => {
             );
           }
 
+          const color = getWordColor(index);
+
           return (
             <span
               key={index}
               className={`transition-all duration-300 ${
-                isMissing && showAnswer 
-                  ? "text-answer font-bold animate-scale-in" 
-                  : "text-foreground"
+                isMissing && showAnswer ? "animate-scale-in" : ""
               }`}
+              style={showAnswer && color ? { color, fontWeight: isMissing ? 700 : 500 } : undefined}
             >
               {char}
             </span>

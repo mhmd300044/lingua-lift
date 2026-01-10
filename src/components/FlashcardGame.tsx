@@ -4,10 +4,12 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { flashcards } from "@/data/flashcards";
+import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
 import CountdownTimer from "./CountdownTimer";
 import ChineseSentence from "./ChineseSentence";
 import EnglishSentence from "./EnglishSentence";
 import QuizOptions from "./QuizOptions";
+import VoiceControls from "./VoiceControls";
 
 const FlashcardGame = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -18,6 +20,18 @@ const FlashcardGame = () => {
   const hasStarted = useRef(false);
 
   const currentCard = flashcards[currentIndex];
+  
+  // Get the full Chinese sentence for speech
+  const chineseSentence = currentCard.chineseCharacters.join("");
+  
+  const { speak, stop, isSpeaking, repeatCount, setRepeatCount } = useSpeechSynthesis({
+    lang: "zh-CN",
+    rate: 0.8,
+  });
+
+  const handleSpeak = useCallback(() => {
+    speak(chineseSentence, repeatCount);
+  }, [speak, chineseSentence, repeatCount]);
 
   const startRound = useCallback(() => {
     setShowAnswer(false);
@@ -29,30 +43,40 @@ const FlashcardGame = () => {
   const handleTimerComplete = useCallback(() => {
     setIsTimerRunning(false);
     setShowAnswer(true);
-  }, []);
+    // Auto-speak the Chinese sentence when answer is revealed
+    setTimeout(() => {
+      speak(chineseSentence, repeatCount);
+    }, 300);
+  }, [speak, chineseSentence, repeatCount]);
 
   const handleQuizCorrect = useCallback(() => {
     setShowAnswer(true);
     setIsTimerRunning(false);
-  }, []);
+    // Auto-speak when quiz answered correctly
+    setTimeout(() => {
+      speak(chineseSentence, repeatCount);
+    }, 300);
+  }, [speak, chineseSentence, repeatCount]);
 
   const goToNext = useCallback(() => {
+    stop();
     if (currentIndex < flashcards.length - 1) {
       setCurrentIndex(currentIndex + 1);
       setShowAnswer(false);
       setIsTimerRunning(false);
       hasStarted.current = false;
     }
-  }, [currentIndex]);
+  }, [currentIndex, stop]);
 
   const goToPrevious = useCallback(() => {
+    stop();
     if (currentIndex > 0) {
       setCurrentIndex(currentIndex - 1);
       setShowAnswer(false);
       setIsTimerRunning(false);
       hasStarted.current = false;
     }
-  }, [currentIndex]);
+  }, [currentIndex, stop]);
 
   // Auto-start timer when not in quiz mode
   useEffect(() => {
@@ -80,6 +104,7 @@ const FlashcardGame = () => {
             setShowAnswer(false);
             setIsTimerRunning(false);
             hasStarted.current = false;
+            stop();
           }}
         />
       </div>
@@ -149,6 +174,17 @@ const FlashcardGame = () => {
 
         {/* Chinese sentence */}
         <ChineseSentence flashcard={currentCard} showAnswer={showAnswer} />
+
+        {/* Voice controls - only show when answer is revealed */}
+        {showAnswer && (
+          <VoiceControls
+            repeatCount={repeatCount}
+            setRepeatCount={setRepeatCount}
+            isSpeaking={isSpeaking}
+            onSpeak={handleSpeak}
+            onStop={stop}
+          />
+        )}
 
         {/* Navigation */}
         <div className="flex items-center gap-4 mt-6">
