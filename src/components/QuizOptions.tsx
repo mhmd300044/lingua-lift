@@ -2,6 +2,25 @@ import { useState, useEffect, useMemo, useRef } from "react";
 import { Flashcard } from "@/data/flashcards";
 import { Button } from "@/components/ui/button";
 
+// Pinyin data for common distractors
+const distractorPinyin: Record<string, string> = {
+  "坏": "huài",
+  "新": "xīn", 
+  "大": "dà",
+  "烤好": "kǎo hǎo",
+  "切片": "qiē piàn",
+  "加热": "jiā rè",
+  "绿色": "lǜ sè",
+  "黄色": "huáng sè",
+  "蓝色": "lán sè",
+  "跑步": "pǎo bù",
+  "吃饭": "chī fàn",
+  "玩耍": "wán shuǎ",
+  "难吃": "nán chī",
+  "便宜": "pián yi",
+  "贵": "guì",
+};
+
 interface QuizOptionsProps {
   flashcard: Flashcard;
   onCorrectAnswer: () => void;
@@ -49,6 +68,7 @@ const QuizOptions = ({
   showQuizPinyin 
 }: QuizOptionsProps) => {
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
+  const [wrongSelections, setWrongSelections] = useState<string[]>([]);
   const [shakeOption, setShakeOption] = useState<string | null>(null);
   const prevFlashcardId = useRef(flashcard.id);
   
@@ -60,18 +80,24 @@ const QuizOptions = ({
     return [...allOptions].sort(() => Math.random() - 0.5);
   }, [flashcard.id]);
 
-  // Get pinyin for an option
+  // Get pinyin for an option (including distractors)
   const getPinyin = (option: string): string => {
+    // First check if it's from the flashcard
     const index = flashcard.chineseCharacters.indexOf(option);
     if (index !== -1) {
       return flashcard.chinesePinyin[index];
     }
-    // For distractors, we don't have pinyin - return empty or placeholder
+    // Check distractor pinyin lookup
+    if (distractorPinyin[option]) {
+      return distractorPinyin[option];
+    }
     return "";
   };
 
   const handleOptionClick = (option: string) => {
-    if (showAnswer || selectedOption) return;
+    // Allow clicking if not showing answer and either no selection or previous was wrong
+    if (showAnswer) return;
+    if (selectedOption === correctAnswer) return; // Already got it right
     
     setSelectedOption(option);
     
@@ -80,6 +106,7 @@ const QuizOptions = ({
       onCorrectAnswer();
     } else {
       playWrongSound();
+      setWrongSelections(prev => [...prev, option]);
       setShakeOption(option);
       setTimeout(() => setShakeOption(null), 500);
       onWrongAnswer();
@@ -90,6 +117,7 @@ const QuizOptions = ({
   useEffect(() => {
     if (prevFlashcardId.current !== flashcard.id) {
       setSelectedOption(null);
+      setWrongSelections([]);
       setShakeOption(null);
       prevFlashcardId.current = flashcard.id;
     }
@@ -100,17 +128,22 @@ const QuizOptions = ({
       {shuffledOptions.map((option, index) => {
         const isCorrect = option === correctAnswer;
         const isSelected = option === selectedOption;
+        const wasSelectedWrong = wrongSelections.includes(option);
         const isShaking = option === shakeOption;
         const pinyin = getPinyin(option);
         
         let className = "h-auto min-h-14 text-lg font-chinese transition-all duration-200 flex flex-col items-center justify-center py-2";
         
-        if (showAnswer || selectedOption) {
+        // Only show correct answer styling when showAnswer is true OR user selected correctly
+        if (showAnswer || selectedOption === correctAnswer) {
           if (isCorrect) {
             className += " bg-green-500 text-primary-foreground border-green-500 hover:bg-green-500 scale-105";
-          } else if (isSelected && !isCorrect) {
-            className += " bg-destructive text-destructive-foreground border-destructive hover:bg-destructive";
+          } else if (wasSelectedWrong) {
+            className += " bg-destructive/50 text-destructive-foreground border-destructive/50 opacity-60";
           }
+        } else if (wasSelectedWrong) {
+          // Wrong selection but correct not found yet - dim this option
+          className += " bg-destructive/30 border-destructive/30 opacity-50";
         } else {
           className += " hover:bg-primary hover:text-primary-foreground";
         }
@@ -125,7 +158,7 @@ const QuizOptions = ({
             variant="outline"
             className={className}
             onClick={() => handleOptionClick(option)}
-            disabled={showAnswer || !!selectedOption}
+            disabled={showAnswer || selectedOption === correctAnswer || wasSelectedWrong}
           >
             <span>{option}</span>
             {showQuizPinyin && pinyin && (
