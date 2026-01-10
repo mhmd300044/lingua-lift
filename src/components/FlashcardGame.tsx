@@ -19,6 +19,7 @@ const FlashcardGame = () => {
   const [quizMode, setQuizMode] = useState(false);
   const [timerKey, setTimerKey] = useState(0);
   const [timerDuration, setTimerDuration] = useState(4); // Default 4 seconds
+  const [showPinyin, setShowPinyin] = useState(true);
   const hasStarted = useRef(false);
 
   const currentCard = flashcards[currentIndex];
@@ -130,7 +131,9 @@ const FlashcardGame = () => {
         </div>
         <GameSettings 
           timerDuration={timerDuration} 
-          setTimerDuration={setTimerDuration} 
+          setTimerDuration={setTimerDuration}
+          showPinyin={showPinyin}
+          setShowPinyin={setShowPinyin}
         />
       </div>
 
@@ -181,18 +184,16 @@ const FlashcardGame = () => {
         )}
 
         {/* Chinese sentence */}
-        <ChineseSentence flashcard={currentCard} showAnswer={showAnswer} />
+        <ChineseSentence flashcard={currentCard} showAnswer={showAnswer} showPinyin={showPinyin} />
 
-        {/* Voice controls - only show when answer is revealed */}
-        {showAnswer && (
-          <VoiceControls
-            repeatCount={repeatCount}
-            setRepeatCount={setRepeatCount}
-            isSpeaking={isSpeaking}
-            onSpeak={handleSpeak}
-            onStop={stop}
-          />
-        )}
+        {/* Voice controls - always visible */}
+        <VoiceControls
+          repeatCount={repeatCount}
+          setRepeatCount={setRepeatCount}
+          isSpeaking={isSpeaking}
+          onSpeak={handleSpeak}
+          onStop={stop}
+        />
 
         {/* Navigation */}
         <div className="flex items-center gap-4 mt-6">
