@@ -1,4 +1,4 @@
-import { Timer, Minus, Plus, Eye, EyeOff } from "lucide-react";
+import { Timer, Minus, Plus, Eye, EyeOff, SkipForward } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 
@@ -7,9 +7,22 @@ interface GameSettingsProps {
   setTimerDuration: (duration: number) => void;
   showPinyin: boolean;
   setShowPinyin: (show: boolean) => void;
+  showQuizPinyin: boolean;
+  setShowQuizPinyin: (show: boolean) => void;
+  autoAdvance: boolean;
+  setAutoAdvance: (auto: boolean) => void;
 }
 
-const GameSettings = ({ timerDuration, setTimerDuration, showPinyin, setShowPinyin }: GameSettingsProps) => {
+const GameSettings = ({ 
+  timerDuration, 
+  setTimerDuration, 
+  showPinyin, 
+  setShowPinyin,
+  showQuizPinyin,
+  setShowQuizPinyin,
+  autoAdvance,
+  setAutoAdvance
+}: GameSettingsProps) => {
   const increment = () => {
     setTimerDuration(Math.min(timerDuration + 1, 30));
   };
@@ -54,6 +67,26 @@ const GameSettings = ({ timerDuration, setTimerDuration, showPinyin, setShowPiny
       >
         {showPinyin ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
         <span className="text-sm">{showPinyin ? "Hide" : "Show"} Pinyin</span>
+      </Button>
+
+      <Button
+        variant="outline"
+        size="sm"
+        className="flex items-center gap-2 bg-card/80 backdrop-blur-sm"
+        onClick={() => setShowQuizPinyin(!showQuizPinyin)}
+      >
+        {showQuizPinyin ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+        <span className="text-sm">{showQuizPinyin ? "Hide" : "Show"} Quiz Pinyin</span>
+      </Button>
+
+      <Button
+        variant="outline"
+        size="sm"
+        className={`flex items-center gap-2 bg-card/80 backdrop-blur-sm ${autoAdvance ? 'border-primary' : ''}`}
+        onClick={() => setAutoAdvance(!autoAdvance)}
+      >
+        <SkipForward className="w-4 h-4" />
+        <span className="text-sm">Auto: {autoAdvance ? "On" : "Off"}</span>
       </Button>
     </div>
   );

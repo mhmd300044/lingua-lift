@@ -20,6 +20,8 @@ const FlashcardGame = () => {
   const [timerKey, setTimerKey] = useState(0);
   const [timerDuration, setTimerDuration] = useState(4); // Default 4 seconds
   const [showPinyin, setShowPinyin] = useState(true);
+  const [showQuizPinyin, setShowQuizPinyin] = useState(false);
+  const [autoAdvance, setAutoAdvance] = useState(false);
   const hasStarted = useRef(false);
 
   const currentCard = flashcards[currentIndex];
@@ -36,6 +38,16 @@ const FlashcardGame = () => {
     speak(chineseSentence, repeatCount);
   }, [speak, chineseSentence, repeatCount]);
 
+  const goToNext = useCallback(() => {
+    stop();
+    if (currentIndex < flashcards.length - 1) {
+      setCurrentIndex(currentIndex + 1);
+      setShowAnswer(false);
+      setIsTimerRunning(false);
+      hasStarted.current = false;
+    }
+  }, [currentIndex, stop]);
+
   const startRound = useCallback(() => {
     setShowAnswer(false);
     setIsTimerRunning(true);
@@ -50,7 +62,14 @@ const FlashcardGame = () => {
     setTimeout(() => {
       speak(chineseSentence, repeatCount);
     }, 300);
-  }, [speak, chineseSentence, repeatCount]);
+    
+    // Auto advance if enabled
+    if (autoAdvance) {
+      setTimeout(() => {
+        goToNext();
+      }, 2000);
+    }
+  }, [speak, chineseSentence, repeatCount, autoAdvance, goToNext]);
 
   const handleQuizCorrect = useCallback(() => {
     setShowAnswer(true);
@@ -59,17 +78,18 @@ const FlashcardGame = () => {
     setTimeout(() => {
       speak(chineseSentence, repeatCount);
     }, 300);
-  }, [speak, chineseSentence, repeatCount]);
-
-  const goToNext = useCallback(() => {
-    stop();
-    if (currentIndex < flashcards.length - 1) {
-      setCurrentIndex(currentIndex + 1);
-      setShowAnswer(false);
-      setIsTimerRunning(false);
-      hasStarted.current = false;
+    
+    // Auto advance if enabled
+    if (autoAdvance) {
+      setTimeout(() => {
+        goToNext();
+      }, 2000);
     }
-  }, [currentIndex, stop]);
+  }, [speak, chineseSentence, repeatCount, autoAdvance, goToNext]);
+
+  const handleQuizWrong = useCallback(() => {
+    // Wrong answer - don't show answer yet, let user try again or wait
+  }, []);
 
   const goToPrevious = useCallback(() => {
     stop();
@@ -90,6 +110,13 @@ const FlashcardGame = () => {
       return () => clearTimeout(timeout);
     }
   }, [currentIndex, quizMode, startRound, showAnswer]);
+
+  // Auto-start quiz mode immediately
+  useEffect(() => {
+    if (quizMode && !hasStarted.current && !showAnswer) {
+      hasStarted.current = true;
+    }
+  }, [currentIndex, quizMode, showAnswer]);
 
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
@@ -134,6 +161,10 @@ const FlashcardGame = () => {
           setTimerDuration={setTimerDuration}
           showPinyin={showPinyin}
           setShowPinyin={setShowPinyin}
+          showQuizPinyin={showQuizPinyin}
+          setShowQuizPinyin={setShowQuizPinyin}
+          autoAdvance={autoAdvance}
+          setAutoAdvance={setAutoAdvance}
         />
       </div>
 
@@ -165,22 +196,14 @@ const FlashcardGame = () => {
           </div>
         )}
 
-        {quizMode && !showAnswer && hasStarted.current && (
+        {quizMode && !showAnswer && (
           <QuizOptions
             flashcard={currentCard}
             onCorrectAnswer={handleQuizCorrect}
+            onWrongAnswer={handleQuizWrong}
             showAnswer={showAnswer}
+            showQuizPinyin={showQuizPinyin}
           />
-        )}
-
-        {quizMode && !hasStarted.current && (
-          <Button
-            size="lg"
-            className="animate-fade-in"
-            onClick={startRound}
-          >
-            Start Quiz
-          </Button>
         )}
 
         {/* Chinese sentence */}
