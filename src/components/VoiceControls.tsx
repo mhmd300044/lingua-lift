@@ -1,9 +1,9 @@
-import { Volume2, VolumeX, RotateCcw } from "lucide-react";
+import { Volume2, VolumeX, Infinity, Plus, Minus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 
 interface VoiceControlsProps {
-  repeatCount: number;
+  repeatCount: number; // -1 means infinite
   setRepeatCount: (count: number) => void;
   isSpeaking: boolean;
   onSpeak: () => void;
@@ -17,29 +17,64 @@ const VoiceControls = ({
   onSpeak,
   onStop,
 }: VoiceControlsProps) => {
+  const isInfinite = repeatCount === -1;
+  const displayCount = isInfinite ? "∞" : repeatCount;
+
+  const increment = () => {
+    if (isInfinite) return;
+    setRepeatCount(repeatCount + 1);
+  };
+
+  const decrement = () => {
+    if (repeatCount > 1) {
+      setRepeatCount(repeatCount - 1);
+    }
+  };
+
+  const toggleInfinite = () => {
+    setRepeatCount(isInfinite ? 1 : -1);
+  };
+
   return (
     <div className="flex items-center gap-3 bg-card/80 backdrop-blur-sm px-4 py-2 rounded-lg border shadow-sm animate-fade-in">
       <div className="flex items-center gap-2">
         <Label className="text-sm font-medium text-muted-foreground">Repeat:</Label>
         <div className="flex items-center gap-1">
-          {[1, 2, 3].map((num) => (
-            <Button
-              key={num}
-              variant={repeatCount === num ? "default" : "outline"}
-              size="sm"
-              className="w-8 h-8 p-0"
-              onClick={() => setRepeatCount(num)}
-            >
-              {num}
-            </Button>
-          ))}
+          <Button
+            variant="outline"
+            size="sm"
+            className="w-8 h-8 p-0"
+            onClick={decrement}
+            disabled={isInfinite || repeatCount <= 1}
+          >
+            <Minus className="w-3 h-3" />
+          </Button>
+          <span className="w-8 text-center font-medium text-lg">{displayCount}</span>
+          <Button
+            variant="outline"
+            size="sm"
+            className="w-8 h-8 p-0"
+            onClick={increment}
+            disabled={isInfinite}
+          >
+            <Plus className="w-3 h-3" />
+          </Button>
+          <Button
+            variant={isInfinite ? "default" : "outline"}
+            size="sm"
+            className="w-8 h-8 p-0 ml-1"
+            onClick={toggleInfinite}
+            title="Infinite repeat"
+          >
+            <Infinity className="w-4 h-4" />
+          </Button>
         </div>
       </div>
       
       <div className="w-px h-6 bg-border" />
       
       <Button
-        variant="outline"
+        variant={isSpeaking ? "destructive" : "default"}
         size="sm"
         className="gap-1"
         onClick={isSpeaking ? onStop : onSpeak}
@@ -56,17 +91,6 @@ const VoiceControls = ({
           </>
         )}
       </Button>
-      
-      {!isSpeaking && (
-        <Button
-          variant="ghost"
-          size="sm"
-          className="gap-1"
-          onClick={onSpeak}
-        >
-          <RotateCcw className="w-4 h-4" />
-        </Button>
-      )}
     </div>
   );
 };

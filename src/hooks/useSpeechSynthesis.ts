@@ -1,4 +1,4 @@
-import { useCallback, useState, useEffect } from "react";
+import { useCallback, useState, useEffect, useRef } from "react";
 
 interface UseSpeechSynthesisOptions {
   lang?: string;
@@ -9,7 +9,8 @@ interface UseSpeechSynthesisOptions {
 export const useSpeechSynthesis = (options: UseSpeechSynthesisOptions = {}) => {
   const { lang = "zh-CN", rate = 0.8, pitch = 1 } = options;
   const [isSpeaking, setIsSpeaking] = useState(false);
-  const [repeatCount, setRepeatCount] = useState(1);
+  const [repeatCount, setRepeatCount] = useState(1); // -1 means infinite
+  const stopRef = useRef(false);
 
   const speak = useCallback(
     (text: string, times: number = repeatCount) => {
@@ -20,11 +21,18 @@ export const useSpeechSynthesis = (options: UseSpeechSynthesisOptions = {}) => {
 
       // Cancel any ongoing speech
       window.speechSynthesis.cancel();
+      stopRef.current = false;
 
+      const isInfinite = times === -1;
       let currentRepeat = 0;
 
       const speakOnce = () => {
-        if (currentRepeat >= times) {
+        if (stopRef.current) {
+          setIsSpeaking(false);
+          return;
+        }
+
+        if (!isInfinite && currentRepeat >= times) {
           setIsSpeaking(false);
           return;
         }
@@ -36,8 +44,13 @@ export const useSpeechSynthesis = (options: UseSpeechSynthesisOptions = {}) => {
 
         utterance.onstart = () => setIsSpeaking(true);
         utterance.onend = () => {
+          if (stopRef.current) {
+            setIsSpeaking(false);
+            return;
+          }
+          
           currentRepeat++;
-          if (currentRepeat < times) {
+          if (isInfinite || currentRepeat < times) {
             // Small delay between repeats
             setTimeout(speakOnce, 500);
           } else {
@@ -55,6 +68,7 @@ export const useSpeechSynthesis = (options: UseSpeechSynthesisOptions = {}) => {
   );
 
   const stop = useCallback(() => {
+    stopRef.current = true;
     window.speechSynthesis.cancel();
     setIsSpeaking(false);
   }, []);
@@ -62,6 +76,7 @@ export const useSpeechSynthesis = (options: UseSpeechSynthesisOptions = {}) => {
   // Cleanup on unmount
   useEffect(() => {
     return () => {
+      stopRef.current = true;
       window.speechSynthesis.cancel();
     };
   }, []);

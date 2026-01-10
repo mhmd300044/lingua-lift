@@ -10,6 +10,7 @@ import ChineseSentence from "./ChineseSentence";
 import EnglishSentence from "./EnglishSentence";
 import QuizOptions from "./QuizOptions";
 import VoiceControls from "./VoiceControls";
+import GameSettings from "./GameSettings";
 
 const FlashcardGame = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -17,6 +18,7 @@ const FlashcardGame = () => {
   const [showAnswer, setShowAnswer] = useState(false);
   const [quizMode, setQuizMode] = useState(false);
   const [timerKey, setTimerKey] = useState(0);
+  const [timerDuration, setTimerDuration] = useState(4); // Default 4 seconds
   const hasStarted = useRef(false);
 
   const currentCard = flashcards[currentIndex];
@@ -109,21 +111,27 @@ const FlashcardGame = () => {
         />
       </div>
 
-      {/* Progress indicator */}
-      <div className="fixed top-4 left-4 flex items-center gap-2">
-        <span className="text-sm font-medium text-muted-foreground">
-          {currentIndex + 1} / {flashcards.length}
-        </span>
-        <div className="flex gap-1">
-          {flashcards.map((_, index) => (
-            <div
-              key={index}
-              className={`w-2 h-2 rounded-full transition-colors ${
-                index === currentIndex ? "bg-primary" : "bg-muted"
-              }`}
-            />
-          ))}
+      {/* Progress indicator and timer settings */}
+      <div className="fixed top-4 left-4 flex flex-col gap-2">
+        <div className="flex items-center gap-2">
+          <span className="text-sm font-medium text-muted-foreground">
+            {currentIndex + 1} / {flashcards.length}
+          </span>
+          <div className="flex gap-1">
+            {flashcards.map((_, index) => (
+              <div
+                key={index}
+                className={`w-2 h-2 rounded-full transition-colors ${
+                  index === currentIndex ? "bg-primary" : "bg-muted"
+                }`}
+              />
+            ))}
+          </div>
         </div>
+        <GameSettings 
+          timerDuration={timerDuration} 
+          setTimerDuration={setTimerDuration} 
+        />
       </div>
 
       {/* Main content */}
@@ -146,7 +154,7 @@ const FlashcardGame = () => {
             {isTimerRunning && (
               <CountdownTimer
                 key={timerKey}
-                seconds={3}
+                seconds={timerDuration}
                 isRunning={isTimerRunning}
                 onComplete={handleTimerComplete}
               />
