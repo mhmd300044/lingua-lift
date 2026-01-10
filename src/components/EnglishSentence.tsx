@@ -6,13 +6,13 @@ interface EnglishSentenceProps {
 }
 
 const EnglishSentence = ({ flashcard, showAnswer }: EnglishSentenceProps) => {
-  const { englishSentence, wordMappings, missingWordIndex } = flashcard;
+  const { englishSentence, wordMappings = [], missingWordIndex } = flashcard;
 
   // Parse the English sentence into words
   const words = englishSentence.split(/(\s+|(?=[.,!?])|(?<=[.,!?]))/g).filter(w => w.trim());
 
   const getWordColor = (word: string): string | undefined => {
-    if (!showAnswer) return undefined;
+    if (!showAnswer || !wordMappings.length) return undefined;
     
     const cleanWord = word.toLowerCase().replace(/[.,!?]/g, "");
     if (!cleanWord) return undefined;

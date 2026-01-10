@@ -6,10 +6,10 @@ interface ChineseSentenceProps {
 }
 
 const ChineseSentence = ({ flashcard, showAnswer }: ChineseSentenceProps) => {
-  const { chineseCharacters, chinesePinyin, missingWordIndex, wordMappings } = flashcard;
+  const { chineseCharacters, chinesePinyin, missingWordIndex, wordMappings = [] } = flashcard;
 
   const getWordColor = (index: number): string | undefined => {
-    if (!showAnswer) return undefined;
+    if (!showAnswer || !wordMappings.length) return undefined;
     
     // Find the mapping for this index
     const mapping = wordMappings[index];
