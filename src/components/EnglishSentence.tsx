@@ -8,8 +8,8 @@ interface EnglishSentenceProps {
 const EnglishSentence = ({ flashcard, showAnswer }: EnglishSentenceProps) => {
   const { englishSentence, wordMappings = [], missingWordIndex } = flashcard;
 
-  // Parse the English sentence into words
-  const words = englishSentence.split(/(\s+|(?=[.,!?])|(?<=[.,!?]))/g).filter(w => w.trim());
+  // Parse the English sentence into words (split by spaces, keep punctuation attached)
+  const words = englishSentence.split(/\s+/).filter(w => w.length > 0);
 
   const getWordColor = (word: string): string | undefined => {
     if (!showAnswer || !wordMappings.length) return undefined;
@@ -37,12 +37,6 @@ const EnglishSentence = ({ flashcard, showAnswer }: EnglishSentenceProps) => {
   return (
     <p className="text-2xl font-medium text-foreground text-center font-body animate-fade-in">
       {words.map((word, index) => {
-        const isPunctuation = /^[.,!?]$/.test(word);
-        
-        if (isPunctuation) {
-          return <span key={index}>{word}</span>;
-        }
-        
         const color = getWordColor(word);
         const cleanWord = word.toLowerCase().replace(/[.,!?]/g, "");
         const isTarget = wordMappings.some(
@@ -50,15 +44,17 @@ const EnglishSentence = ({ flashcard, showAnswer }: EnglishSentenceProps) => {
         );
         
         return (
-          <span
-            key={index}
-            className={`transition-colors duration-300`}
-            style={showAnswer && color ? { 
-              color, 
-              fontWeight: isTarget ? 700 : 500 
-            } : undefined}
-          >
-            {word}
+          <span key={index}>
+            {index > 0 && " "}
+            <span
+              className="transition-colors duration-300"
+              style={showAnswer && color ? { 
+                color, 
+                fontWeight: isTarget ? 700 : 500 
+              } : undefined}
+            >
+              {word}
+            </span>
           </span>
         );
       })}
