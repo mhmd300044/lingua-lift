@@ -3,16 +3,19 @@ import { Flashcard, wordColors } from "@/data/flashcards";
 interface EnglishSentenceProps {
   flashcard: Flashcard;
   showAnswer: boolean;
+  showColorsEarly?: boolean;
 }
 
-const EnglishSentence = ({ flashcard, showAnswer }: EnglishSentenceProps) => {
+const EnglishSentence = ({ flashcard, showAnswer, showColorsEarly = false }: EnglishSentenceProps) => {
   const { englishSentence, wordMappings = [], missingWordIndex } = flashcard;
 
   // Parse the English sentence into words (split by spaces, keep punctuation attached)
   const words = englishSentence.split(/\s+/).filter(w => w.length > 0);
 
+  const shouldShowColors = showAnswer || showColorsEarly;
+
   const getWordColor = (word: string): string | undefined => {
-    if (!showAnswer || !wordMappings.length) return undefined;
+    if (!shouldShowColors || !wordMappings.length) return undefined;
     
     const cleanWord = word.toLowerCase().replace(/[.,!?]/g, "");
     if (!cleanWord) return undefined;
@@ -23,6 +26,11 @@ const EnglishSentence = ({ flashcard, showAnswer }: EnglishSentenceProps) => {
     );
     
     if (mappingIndex === -1) return undefined;
+    
+    // Don't show color for target word until answer is revealed
+    if (mappingIndex === missingWordIndex && !showAnswer) {
+      return undefined;
+    }
     
     // Use the answer color for the target word
     if (mappingIndex === missingWordIndex) {
