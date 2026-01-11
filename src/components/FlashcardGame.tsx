@@ -19,7 +19,7 @@ const FlashcardGame = () => {
   const [quizMode, setQuizMode] = useState(false);
   const [timerKey, setTimerKey] = useState(0);
   const [timerDuration, setTimerDuration] = useState(4); // Default 4 seconds
-  const [showPinyin, setShowPinyin] = useState(true);
+  const [showPinyin, setShowPinyin] = useState(false);
   const [showQuizPinyin, setShowQuizPinyin] = useState(false);
   const [autoAdvance, setAutoAdvance] = useState(false);
   const [showColorsEarly, setShowColorsEarly] = useState(false);

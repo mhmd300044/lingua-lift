@@ -66,11 +66,11 @@ const GameSettings = ({
       <Button
         variant="outline"
         size="sm"
-        className="flex items-center gap-2 bg-card/80 backdrop-blur-sm"
+        className={`flex items-center gap-2 bg-card/80 backdrop-blur-sm ${showPinyin ? 'border-primary' : ''}`}
         onClick={() => setShowPinyin(!showPinyin)}
       >
         {showPinyin ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
-        <span className="text-sm">{showPinyin ? "Hide" : "Show"} Pinyin</span>
+        <span className="text-sm">Show Pinyin</span>
       </Button>
 
       <Button
