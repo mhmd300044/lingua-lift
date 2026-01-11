@@ -1,4 +1,4 @@
-import { Timer, Minus, Plus, Eye, EyeOff, SkipForward } from "lucide-react";
+import { Timer, Minus, Plus, Eye, EyeOff, SkipForward, Palette } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 
@@ -11,6 +11,8 @@ interface GameSettingsProps {
   setShowQuizPinyin: (show: boolean) => void;
   autoAdvance: boolean;
   setAutoAdvance: (auto: boolean) => void;
+  showColorsEarly: boolean;
+  setShowColorsEarly: (show: boolean) => void;
 }
 
 const GameSettings = ({ 
@@ -21,7 +23,9 @@ const GameSettings = ({
   showQuizPinyin,
   setShowQuizPinyin,
   autoAdvance,
-  setAutoAdvance
+  setAutoAdvance,
+  showColorsEarly,
+  setShowColorsEarly
 }: GameSettingsProps) => {
   const increment = () => {
     setTimerDuration(Math.min(timerDuration + 1, 30));
@@ -87,6 +91,16 @@ const GameSettings = ({
       >
         <SkipForward className="w-4 h-4" />
         <span className="text-sm">Auto: {autoAdvance ? "On" : "Off"}</span>
+      </Button>
+
+      <Button
+        variant="outline"
+        size="sm"
+        className={`flex items-center gap-2 bg-card/80 backdrop-blur-sm ${showColorsEarly ? 'border-primary' : ''}`}
+        onClick={() => setShowColorsEarly(!showColorsEarly)}
+      >
+        <Palette className="w-4 h-4" />
+        <span className="text-sm">Colors: {showColorsEarly ? "Early" : "After"}</span>
       </Button>
     </div>
   );

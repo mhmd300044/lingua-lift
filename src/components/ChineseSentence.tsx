@@ -4,17 +4,25 @@ interface ChineseSentenceProps {
   flashcard: Flashcard;
   showAnswer: boolean;
   showPinyin?: boolean;
+  showColorsEarly?: boolean;
 }
 
-const ChineseSentence = ({ flashcard, showAnswer, showPinyin = true }: ChineseSentenceProps) => {
+const ChineseSentence = ({ flashcard, showAnswer, showPinyin = true, showColorsEarly = false }: ChineseSentenceProps) => {
   const { chineseCharacters, chinesePinyin, missingWordIndex, wordMappings = [] } = flashcard;
 
+  const shouldShowColors = showAnswer || showColorsEarly;
+
   const getWordColor = (index: number): string | undefined => {
-    if (!showAnswer || !wordMappings.length) return undefined;
+    if (!shouldShowColors || !wordMappings.length) return undefined;
     
     // Find the mapping for this index
     const mapping = wordMappings[index];
     if (!mapping) return undefined;
+    
+    // Don't show color for missing word until answer is revealed
+    if (index === missingWordIndex && !showAnswer) {
+      return undefined;
+    }
     
     // Use the answer color (red/pink) for the missing word
     if (index === missingWordIndex) {
@@ -63,7 +71,7 @@ const ChineseSentence = ({ flashcard, showAnswer, showPinyin = true }: ChineseSe
               className={`text-xl font-body font-medium h-7 transition-colors duration-300 ${
                 !showPinyin ? 'invisible' : ''
               } ${isMissing && !showAnswer ? 'opacity-0' : ''}`}
-              style={showAnswer && color ? { color, fontWeight: isMissing ? 600 : 500 } : undefined}
+              style={color ? { color, fontWeight: isMissing ? 600 : 500 } : undefined}
             >
               {pinyin}
             </span>
@@ -72,7 +80,7 @@ const ChineseSentence = ({ flashcard, showAnswer, showPinyin = true }: ChineseSe
               className={`text-4xl font-chinese font-medium transition-all duration-300 ${
                 isMissing && showAnswer ? "animate-scale-in" : ""
               }`}
-              style={showAnswer && color ? { color, fontWeight: isMissing ? 700 : 500 } : undefined}
+              style={color ? { color, fontWeight: isMissing ? 700 : 500 } : undefined}
             >
               {char}
             </span>
