@@ -56,7 +56,7 @@ const EnglishSentence = ({ flashcard, showAnswer, showColorsEarly = false }: Eng
             {index > 0 && " "}
             <span
               className="transition-colors duration-300"
-              style={showAnswer && color ? { 
+              style={color ? { 
                 color, 
                 fontWeight: isTarget ? 700 : 500 
               } : undefined}
