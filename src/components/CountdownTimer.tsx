@@ -4,23 +4,31 @@ interface CountdownTimerProps {
   seconds: number;
   isRunning: boolean;
   onComplete: () => void;
+  onToggle?: () => void;
 }
 
-const CountdownTimer = ({ seconds, isRunning, onComplete }: CountdownTimerProps) => {
+const CountdownTimer = ({ seconds, isRunning, onComplete, onToggle }: CountdownTimerProps) => {
   const [currentSecond, setCurrentSecond] = useState(seconds);
   const [progress, setProgress] = useState(100);
   const hasCompletedRef = useRef(false);
+  const pausedProgressRef = useRef(100);
+  const pausedSecondRef = useRef(seconds);
 
   useEffect(() => {
     if (!isRunning) {
+      // Store current values when paused
+      pausedProgressRef.current = progress;
+      pausedSecondRef.current = currentSecond;
       return;
     }
 
-    hasCompletedRef.current = false;
-    setCurrentSecond(seconds);
-    setProgress(100);
+    // If resuming (not a fresh start)
+    if (hasCompletedRef.current) {
+      return;
+    }
 
-    let currentCount = seconds;
+    let currentCount = pausedSecondRef.current;
+    let currentProgress = pausedProgressRef.current;
     
     const countdownInterval = setInterval(() => {
       currentCount -= 1;
@@ -36,7 +44,6 @@ const CountdownTimer = ({ seconds, isRunning, onComplete }: CountdownTimerProps)
     }, 1000);
 
     // Progress animation (100ms updates for smooth animation)
-    let currentProgress = 100;
     const progressInterval = setInterval(() => {
       currentProgress -= 100 / (seconds * 10);
       if (currentProgress <= 0) {
@@ -52,11 +59,29 @@ const CountdownTimer = ({ seconds, isRunning, onComplete }: CountdownTimerProps)
     };
   }, [isRunning, seconds, onComplete]);
 
+  // Reset when seconds changes (new flashcard)
+  useEffect(() => {
+    setCurrentSecond(seconds);
+    setProgress(100);
+    hasCompletedRef.current = false;
+    pausedProgressRef.current = 100;
+    pausedSecondRef.current = seconds;
+  }, [seconds]);
+
   const circumference = 2 * Math.PI * 45;
   const strokeDashoffset = circumference * (1 - progress / 100);
 
+  const handleClick = () => {
+    if (onToggle) {
+      onToggle();
+    }
+  };
+
   return (
-    <div className="relative flex items-center justify-center w-28 h-28 animate-scale-in">
+    <div 
+      className={`relative flex items-center justify-center w-28 h-28 animate-scale-in ${onToggle ? 'cursor-pointer hover:scale-105 transition-transform' : ''}`}
+      onClick={handleClick}
+    >
       {/* Background circle with crosshairs */}
       <svg className="absolute w-full h-full" viewBox="0 0 100 100">
         {/* Outer track */}
@@ -94,13 +119,20 @@ const CountdownTimer = ({ seconds, isRunning, onComplete }: CountdownTimerProps)
           className="timer-circle"
           style={{ transition: 'stroke-dashoffset 100ms linear' }}
         />
+        {/* Pause indicator when not running */}
+        {!isRunning && !hasCompletedRef.current && (
+          <>
+            <rect x="42" y="38" width="5" height="24" fill="hsl(var(--primary-foreground))" rx="1" />
+            <rect x="53" y="38" width="5" height="24" fill="hsl(var(--primary-foreground))" rx="1" />
+          </>
+        )}
       </svg>
       {/* Number */}
       <span 
         key={currentSecond}
-        className="relative z-10 text-4xl font-bold text-primary-foreground animate-countdown-pulse"
+        className={`relative z-10 text-4xl font-bold text-primary-foreground ${isRunning ? 'animate-countdown-pulse' : ''}`}
       >
-        {currentSecond}
+        {!isRunning && currentSecond > 0 ? '' : currentSecond}
       </span>
     </div>
   );

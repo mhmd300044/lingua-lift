@@ -27,79 +27,58 @@ const ChineseSentence = ({ flashcard, showAnswer, showPinyin = true }: ChineseSe
   };
 
   return (
-    <div className="flex flex-col items-center gap-2 animate-fade-in">
-      {/* Pinyin row - conditionally rendered */}
-      {showPinyin && (
-        <div className="flex items-center gap-1 text-xl font-medium font-body">
-          {chinesePinyin.map((pinyin, index) => {
-            const isMissing = index === missingWordIndex;
-            const isPunctuation = pinyin === "。" || pinyin === "，" || pinyin === "！" || pinyin === "？";
-            
-            if (isPunctuation) {
-              return (
-                <span key={index} className="text-foreground">
-                  {pinyin}
-                </span>
-              );
-            }
+    <div className="flex items-center justify-center gap-0 animate-fade-in">
+      {chineseCharacters.map((char, index) => {
+        const isMissing = index === missingWordIndex;
+        const isPunctuation = char === "。" || char === "，" || char === "！" || char === "？";
+        const pinyin = chinesePinyin[index];
+        const color = getWordColor(index);
 
-            const color = getWordColor(index);
+        if (isPunctuation) {
+          return (
+            <span key={index} className="text-4xl font-chinese text-foreground self-end pb-0">
+              {char}
+            </span>
+          );
+        }
 
-            return (
-              <span
-                key={index}
-                className={`transition-colors duration-300 ${
-                  isMissing && !showAnswer ? "opacity-0" : ""
-                }`}
-                style={showAnswer && color ? { color, fontWeight: isMissing ? 600 : 500 } : undefined}
-              >
+        if (isMissing && !showAnswer) {
+          return (
+            <div key={index} className="flex flex-col items-center mx-1">
+              {/* Reserve space for pinyin even when hidden */}
+              <span className={`text-xl font-body font-medium h-7 ${showPinyin ? 'opacity-0' : 'opacity-0'}`}>
                 {pinyin}
               </span>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Chinese characters row */}
-      <div className="flex items-center gap-0 text-4xl font-chinese font-medium">
-        {chineseCharacters.map((char, index) => {
-          const isMissing = index === missingWordIndex;
-          const isPunctuation = char === "。" || char === "，" || char === "！" || char === "？";
-
-          if (isPunctuation) {
-            return (
-              <span key={index} className="text-foreground">
-                {char}
-              </span>
-            );
-          }
-
-          if (isMissing && !showAnswer) {
-            return (
-              <span
-                key={index}
-                className="inline-flex items-end mx-1"
-              >
+              <span className="inline-flex items-end">
                 <span className="w-16 h-1 bg-foreground/30 rounded-full mb-2" />
               </span>
-            );
-          }
+            </div>
+          );
+        }
 
-          const color = getWordColor(index);
-
-          return (
+        return (
+          <div key={index} className="flex flex-col items-center">
+            {/* Pinyin - always reserve space, only show content when showPinyin is true */}
             <span
-              key={index}
-              className={`transition-all duration-300 ${
+              className={`text-xl font-body font-medium h-7 transition-colors duration-300 ${
+                !showPinyin ? 'invisible' : ''
+              } ${isMissing && !showAnswer ? 'opacity-0' : ''}`}
+              style={showAnswer && color ? { color, fontWeight: isMissing ? 600 : 500 } : undefined}
+            >
+              {pinyin}
+            </span>
+            {/* Chinese character */}
+            <span
+              className={`text-4xl font-chinese font-medium transition-all duration-300 ${
                 isMissing && showAnswer ? "animate-scale-in" : ""
               }`}
               style={showAnswer && color ? { color, fontWeight: isMissing ? 700 : 500 } : undefined}
             >
               {char}
             </span>
-          );
-        })}
-      </div>
+          </div>
+        );
+      })}
     </div>
   );
 };
