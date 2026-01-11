@@ -55,6 +55,11 @@ const FlashcardGame = () => {
     hasStarted.current = true;
   }, []);
 
+  const toggleTimer = useCallback(() => {
+    if (showAnswer) return; // Don't toggle after answer shown
+    setIsTimerRunning(prev => !prev);
+  }, [showAnswer]);
+
   const handleTimerComplete = useCallback(() => {
     setIsTimerRunning(false);
     setShowAnswer(true);
@@ -185,18 +190,17 @@ const FlashcardGame = () => {
         {/* Timer or Quiz options */}
         {!quizMode && (
           <div className="h-32 flex items-center justify-center">
-            {isTimerRunning && (
-              <CountdownTimer
-                key={timerKey}
-                seconds={timerDuration}
-                isRunning={isTimerRunning}
-                onComplete={handleTimerComplete}
-              />
-            )}
+            <CountdownTimer
+              key={timerKey}
+              seconds={timerDuration}
+              isRunning={isTimerRunning}
+              onComplete={handleTimerComplete}
+              onToggle={toggleTimer}
+            />
           </div>
         )}
 
-        {quizMode && !showAnswer && (
+        {quizMode && (
           <QuizOptions
             flashcard={currentCard}
             onCorrectAnswer={handleQuizCorrect}
