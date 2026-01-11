@@ -9,7 +9,7 @@ interface UseSpeechSynthesisOptions {
 export const useSpeechSynthesis = (options: UseSpeechSynthesisOptions = {}) => {
   const { lang = "zh-CN", rate = 0.8, pitch = 1 } = options;
   const [isSpeaking, setIsSpeaking] = useState(false);
-  const [repeatCount, setRepeatCount] = useState(1); // -1 means infinite
+  const [repeatCount, setRepeatCount] = useState(2); // -1 means infinite
   const stopRef = useRef(false);
 
   const speak = useCallback(
