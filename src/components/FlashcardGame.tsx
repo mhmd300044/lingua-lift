@@ -12,7 +12,6 @@ import QuizOptions from "./QuizOptions";
 import VoiceControls from "./VoiceControls";
 import SettingsSidebar from "./SettingsSidebar";
 import ProgressBar from "./ProgressBar";
-import ExcelUpload from "./ExcelUpload";
 
 const FlashcardGame = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -188,8 +187,8 @@ const FlashcardGame = () => {
       className="h-screen w-screen bg-background flex flex-col overflow-hidden"
       {...swipeHandlers}
     >
-      {/* Main content - fills viewport */}
-      <div className="flex flex-col flex-1 min-h-0 p-2 sm:p-4">
+      {/* Main content - fills viewport with asymmetric padding (more top, less bottom) */}
+      <div className="flex flex-col flex-1 min-h-0 pt-2 pb-1 px-2 sm:pt-4 sm:pb-2 sm:px-4">
         {/* Image container with overlays - responsive height */}
         <div className="relative w-full max-w-2xl mx-auto flex-shrink-0 border-4 border-foreground/10 bg-card animate-fade-in rounded-lg overflow-hidden"
           style={{ height: 'clamp(120px, 35vh, 400px)' }}>
@@ -207,6 +206,9 @@ const FlashcardGame = () => {
               resetToDefaults={resetToDefaults}
               quizMode={quizMode}
               onQuizModeChange={handleQuizModeChange}
+              onExcelUpload={handleExcelUpload}
+              hasCustomData={customFlashcards !== null}
+              onClearCustomData={handleClearCustomData}
             />
           </div>
           
@@ -312,13 +314,6 @@ const FlashcardGame = () => {
             isSpeaking={isSpeaking}
             onSpeak={handleSpeak}
             onStop={stop}
-          />
-
-          {/* Excel upload */}
-          <ExcelUpload
-            onUpload={handleExcelUpload}
-            hasCustomData={customFlashcards !== null}
-            onClear={handleClearCustomData}
           />
         </div>
       </div>
