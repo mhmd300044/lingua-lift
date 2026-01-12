@@ -136,23 +136,25 @@ const SettingsSidebar = ({
   if (isCollapsed) {
     return (
       <TooltipProvider delayDuration={100}>
-        <div className="fixed top-4 left-4 flex flex-col gap-[6px] z-50 bg-card/95 backdrop-blur-sm p-2 rounded-lg border shadow-lg">
-          {/* Row 1: Expand button */}
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="w-9 h-8 p-0"
-                onClick={() => setIsCollapsed(false)}
-              >
-                <ChevronRight className="w-4 h-4" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="right">
-              <p>Expand Settings</p>
-            </TooltipContent>
-          </Tooltip>
+        <div className="fixed top-4 left-4 flex flex-col gap-[6px] z-50 bg-card/95 backdrop-blur-sm p-3 rounded-lg border shadow-lg">
+          {/* Row 1: Expand button - same height as expanded header */}
+          <div className="flex items-center h-8">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="w-9 h-8 p-0 -ml-1"
+                  onClick={() => setIsCollapsed(false)}
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="right">
+                <p>Expand Settings</p>
+              </TooltipContent>
+            </Tooltip>
+          </div>
 
           {/* Row 2: Timer with popover */}
           <Popover>
