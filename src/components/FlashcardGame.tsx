@@ -5,6 +5,7 @@ import { flashcards as defaultFlashcards, Flashcard } from "@/data/flashcards";
 import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
 import { useSettings } from "@/hooks/useSettings";
 import { useSwipe } from "@/hooks/useSwipe";
+import { supabase } from "@/integrations/supabase/client";
 import CountdownTimer from "./CountdownTimer";
 import ChineseSentence from "./ChineseSentence";
 import EnglishSentence from "./EnglishSentence";
@@ -12,6 +13,7 @@ import QuizOptions from "./QuizOptions";
 import VoiceControls from "./VoiceControls";
 import SettingsSidebar from "./SettingsSidebar";
 import ProgressBar from "./ProgressBar";
+import ImageGeneratorButton from "./ImageGeneratorButton";
 
 const FlashcardGame = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -20,6 +22,7 @@ const FlashcardGame = () => {
   const [quizMode, setQuizMode] = useState(false);
   const [timerKey, setTimerKey] = useState(0);
   const [customFlashcards, setCustomFlashcards] = useState<Flashcard[] | null>(null);
+  const [customImages, setCustomImages] = useState<Record<number, string>>({});
   const hasStarted = useRef(false);
   const hasEverStarted = useRef(false); // Track if user has ever manually started
 
@@ -38,6 +41,9 @@ const FlashcardGame = () => {
   } = settings;
 
   const currentCard = flashcards[currentIndex];
+  
+  // Get current image URL (use custom if available)
+  const currentImageUrl = customImages[currentCard.id] || currentCard.imageUrl;
   
   // Get the full Chinese sentence for speech
   const chineseSentence = currentCard.chineseCharacters.join("");
@@ -130,6 +136,34 @@ const FlashcardGame = () => {
     }
   }, [currentIndex, quizMode, startRound, showAnswer]);
 
+  // Load saved custom images from database on mount
+  useEffect(() => {
+    const loadCustomImages = async () => {
+      try {
+        const { data, error } = await supabase
+          .from("flashcard_custom_images")
+          .select("flashcard_id, image_url");
+        
+        if (error) {
+          console.error("Error loading custom images:", error);
+          return;
+        }
+
+        if (data && data.length > 0) {
+          const imageMap: Record<number, string> = {};
+          data.forEach((item) => {
+            imageMap[item.flashcard_id] = item.image_url;
+          });
+          setCustomImages(imageMap);
+        }
+      } catch (error) {
+        console.error("Error loading custom images:", error);
+      }
+    };
+
+    loadCustomImages();
+  }, []);
+
   // Auto-start quiz mode immediately
   useEffect(() => {
     if (quizMode && !hasStarted.current && !showAnswer) {
@@ -175,6 +209,22 @@ const FlashcardGame = () => {
     }
   }, [currentIndex, flashcards.length, stop]);
 
+  const handleImageChange = useCallback((newImageUrl: string) => {
+    setCustomImages(prev => ({
+      ...prev,
+      [currentCard.id]: newImageUrl,
+    }));
+  }, [currentCard.id]);
+
+  const handleImageSave = useCallback((imageUrl: string) => {
+    // Image is already saved to database by the ImageGeneratorButton
+    // Just ensure local state is updated
+    setCustomImages(prev => ({
+      ...prev,
+      [currentCard.id]: imageUrl,
+    }));
+  }, [currentCard.id]);
+
   // Swipe handlers for mobile navigation
   const swipeHandlers = useSwipe({
     onSwipeLeft: goToNext,
@@ -192,7 +242,7 @@ const FlashcardGame = () => {
         {/* Image container with overlays - flexible height */}
         <div className="relative w-full max-w-2xl mx-auto flex-1 min-h-0 border-4 border-foreground/10 bg-card animate-fade-in rounded-lg overflow-hidden">
           <img
-            src={currentCard.imageUrl}
+            src={currentImageUrl}
             alt={currentCard.englishSentence}
             className="w-full h-full object-cover"
           />
@@ -208,6 +258,17 @@ const FlashcardGame = () => {
               onExcelUpload={handleExcelUpload}
               hasCustomData={customFlashcards !== null}
               onClearCustomData={handleClearCustomData}
+            />
+          </div>
+
+          {/* Image generator button - top right corner */}
+          <div className="absolute top-2 right-2 z-50">
+            <ImageGeneratorButton
+              flashcardId={currentCard.id}
+              englishSentence={currentCard.englishSentence}
+              currentImageUrl={currentImageUrl}
+              onImageChange={handleImageChange}
+              onSave={handleImageSave}
             />
           </div>
           
