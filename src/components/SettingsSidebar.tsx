@@ -95,59 +95,57 @@ const SettingsSidebar = ({
   if (isCollapsed) {
     return (
       <TooltipProvider delayDuration={100}>
-        <div className="fixed top-4 left-4 flex flex-col gap-2 z-50">
-          {/* Expand button */}
+        <div className="fixed top-4 left-4 flex flex-col gap-1 z-50 bg-card/95 backdrop-blur-sm p-2 rounded-lg border shadow-lg">
+          {/* Expand button - same position as collapse button */}
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
-                variant="outline"
+                variant="ghost"
                 size="sm"
-                className="w-9 h-9 p-0 bg-card/90 backdrop-blur-sm"
+                className="w-9 h-9 p-0 mb-1"
                 onClick={() => setIsCollapsed(false)}
               >
-                <Settings className="w-4 h-4" />
+                <ChevronRight className="w-4 h-4" />
               </Button>
             </TooltipTrigger>
             <TooltipContent side="right">
-              <p>Open Settings</p>
+              <p>Expand Settings</p>
             </TooltipContent>
           </Tooltip>
 
-          {/* Compact icon shortcuts in rows */}
-          <div className="flex flex-wrap gap-1 max-w-[84px]">
-            <ToggleButton
-              isOn={showPinyin}
-              onToggle={() => updateSetting("showPinyin", !showPinyin)}
-              iconOn={<Eye className="w-4 h-4" />}
-              iconOff={<EyeOff className="w-4 h-4" />}
-              label=""
-              tooltip="Show Pinyin in Sentence"
-            />
-            <ToggleButton
-              isOn={showQuizPinyin}
-              onToggle={() => updateSetting("showQuizPinyin", !showQuizPinyin)}
-              iconOn={<Languages className="w-4 h-4" />}
-              iconOff={<Languages className="w-4 h-4" />}
-              label=""
-              tooltip="Show Pinyin in Quiz Options"
-            />
-            <ToggleButton
-              isOn={autoAdvance}
-              onToggle={() => updateSetting("autoAdvance", !autoAdvance)}
-              iconOn={<SkipForward className="w-4 h-4" />}
-              iconOff={<SkipForward className="w-4 h-4" />}
-              label=""
-              tooltip="Auto-Advance to Next Card"
-            />
-            <ToggleButton
-              isOn={showColorsEarly}
-              onToggle={() => updateSetting("showColorsEarly", !showColorsEarly)}
-              iconOn={<Palette className="w-4 h-4" />}
-              iconOff={<Palette className="w-4 h-4" />}
-              label=""
-              tooltip="Show Colors Before Answer"
-            />
-          </div>
+          {/* Compact icon shortcuts in single column */}
+          <ToggleButton
+            isOn={showPinyin}
+            onToggle={() => updateSetting("showPinyin", !showPinyin)}
+            iconOn={<Eye className="w-4 h-4" />}
+            iconOff={<EyeOff className="w-4 h-4" />}
+            label=""
+            tooltip="Show Pinyin in Sentence"
+          />
+          <ToggleButton
+            isOn={showQuizPinyin}
+            onToggle={() => updateSetting("showQuizPinyin", !showQuizPinyin)}
+            iconOn={<Languages className="w-4 h-4" />}
+            iconOff={<Languages className="w-4 h-4" />}
+            label=""
+            tooltip="Show Pinyin in Quiz Options"
+          />
+          <ToggleButton
+            isOn={autoAdvance}
+            onToggle={() => updateSetting("autoAdvance", !autoAdvance)}
+            iconOn={<SkipForward className="w-4 h-4" />}
+            iconOff={<SkipForward className="w-4 h-4" />}
+            label=""
+            tooltip="Auto-Advance to Next Card"
+          />
+          <ToggleButton
+            isOn={showColorsEarly}
+            onToggle={() => updateSetting("showColorsEarly", !showColorsEarly)}
+            iconOn={<Palette className="w-4 h-4" />}
+            iconOff={<Palette className="w-4 h-4" />}
+            label=""
+            tooltip="Show Colors Before Answer"
+          />
         </div>
       </TooltipProvider>
     );
@@ -156,44 +154,39 @@ const SettingsSidebar = ({
   return (
     <TooltipProvider delayDuration={100}>
       <div className="fixed top-4 left-4 flex flex-col gap-2 z-50 bg-card/95 backdrop-blur-sm p-3 rounded-lg border shadow-lg max-w-[220px]">
-        {/* Header with collapse button */}
-        <div className="flex items-center justify-between mb-1">
-          <span className="text-sm font-semibold text-foreground flex items-center gap-2">
-            <Settings className="w-4 h-4" />
-            Settings
-          </span>
-          <div className="flex gap-1">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="w-7 h-7 p-0"
-                  onClick={resetToDefaults}
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="right">
-                <p>Reset to Defaults</p>
-              </TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="w-7 h-7 p-0"
-                  onClick={() => setIsCollapsed(true)}
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="right">
-                <p>Collapse Sidebar</p>
-              </TooltipContent>
-            </Tooltip>
-          </div>
+        {/* Header with collapse button at top-left for consistent position */}
+        <div className="flex items-center gap-2 mb-1">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="w-9 h-9 p-0 -ml-1"
+                onClick={() => setIsCollapsed(true)}
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="right">
+              <p>Collapse Sidebar</p>
+            </TooltipContent>
+          </Tooltip>
+          <span className="text-sm font-semibold text-foreground">Settings</span>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="w-7 h-7 p-0 ml-auto"
+                onClick={resetToDefaults}
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="right">
+              <p>Reset to Defaults</p>
+            </TooltipContent>
+          </Tooltip>
         </div>
 
         {/* Timer duration */}
