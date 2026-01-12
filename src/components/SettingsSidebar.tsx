@@ -11,17 +11,22 @@ import {
   ChevronLeft,
   ChevronRight,
   RotateCcw,
-  Settings,
   Languages,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { Slider } from "@/components/ui/slider";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import type { GameSettingsState } from "@/hooks/useSettings";
 
 interface SettingsSidebarProps {
@@ -183,15 +188,48 @@ const SettingsSidebar = ({
             isActive={showColorsEarly}
           />
 
-          {/* Font size icons */}
-          <IconButton
-            icon={<Type className="w-4 h-4" />}
-            tooltip={`Quiz Font: ${(quizFontSize * 100).toFixed(0)}%`}
-          />
-          <IconButton
-            icon={<Type className="w-4 h-4" />}
-            tooltip={`Text Font: ${(sentenceFontSize * 100).toFixed(0)}%`}
-          />
+          {/* Font size sliders with popover */}
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-9 h-9 p-0 justify-center bg-card/80 text-muted-foreground hover:bg-muted"
+              >
+                <Type className="w-4 h-4" />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent side="right" className="w-48 p-3">
+              <div className="flex flex-col gap-3">
+                <div>
+                  <Label className="text-xs text-muted-foreground mb-2 block">
+                    Quiz: {(quizFontSize * 100).toFixed(0)}%
+                  </Label>
+                  <Slider
+                    value={[quizFontSize]}
+                    onValueChange={([val]) => updateSetting("quizFontSize", val)}
+                    min={0.5}
+                    max={2}
+                    step={0.1}
+                    className="w-full"
+                  />
+                </div>
+                <div>
+                  <Label className="text-xs text-muted-foreground mb-2 block">
+                    Text: {(sentenceFontSize * 100).toFixed(0)}%
+                  </Label>
+                  <Slider
+                    value={[sentenceFontSize]}
+                    onValueChange={([val]) => updateSetting("sentenceFontSize", val)}
+                    min={0.5}
+                    max={2}
+                    step={0.1}
+                    className="w-full"
+                  />
+                </div>
+              </div>
+            </PopoverContent>
+          </Popover>
         </div>
       </TooltipProvider>
     );
@@ -317,98 +355,61 @@ const SettingsSidebar = ({
           tooltip="Show color hints before or after revealing the answer"
         />
 
-        {/* Font size controls */}
-        <div className="flex items-center gap-2 bg-muted/50 px-3 py-1.5 rounded-md">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Type className="w-4 h-4 text-muted-foreground cursor-help" />
-            </TooltipTrigger>
-            <TooltipContent side="right">
-              <p>Quiz Font Size</p>
-              <p className="text-xs text-muted-foreground">
-                Size of text in quiz options
-              </p>
-            </TooltipContent>
-          </Tooltip>
-          <Label className="text-sm font-medium text-muted-foreground">
-            Quiz:
-          </Label>
-          <div className="flex items-center gap-1 ml-auto">
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-6 h-6 p-0"
-              onClick={() =>
-                updateSetting("quizFontSize", Math.max(quizFontSize - 0.25, 0.5))
-              }
-              disabled={quizFontSize <= 0.5}
-            >
-              <Minus className="w-3 h-3" />
-            </Button>
-            <span className="w-10 text-center font-medium text-xs">
+        {/* Font size sliders */}
+        <div className="flex flex-col gap-2 bg-muted/50 px-3 py-2 rounded-md">
+          <div className="flex items-center gap-2">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Type className="w-4 h-4 text-muted-foreground cursor-help" />
+              </TooltipTrigger>
+              <TooltipContent side="right">
+                <p>Quiz Font Size</p>
+                <p className="text-xs text-muted-foreground">
+                  Size of text in quiz options
+                </p>
+              </TooltipContent>
+            </Tooltip>
+            <Label className="text-xs font-medium text-muted-foreground w-10">
+              Quiz:
+            </Label>
+            <Slider
+              value={[quizFontSize]}
+              onValueChange={([val]) => updateSetting("quizFontSize", val)}
+              min={0.5}
+              max={2}
+              step={0.1}
+              className="flex-1"
+            />
+            <span className="text-xs font-medium w-10 text-right">
               {(quizFontSize * 100).toFixed(0)}%
             </span>
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-6 h-6 p-0"
-              onClick={() =>
-                updateSetting("quizFontSize", Math.min(quizFontSize + 0.25, 2))
-              }
-              disabled={quizFontSize >= 2}
-            >
-              <Plus className="w-3 h-3" />
-            </Button>
           </div>
-        </div>
-
-        <div className="flex items-center gap-2 bg-muted/50 px-3 py-1.5 rounded-md">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Type className="w-4 h-4 text-muted-foreground cursor-help" />
-            </TooltipTrigger>
-            <TooltipContent side="right">
-              <p>Sentence Font Size</p>
-              <p className="text-xs text-muted-foreground">
-                Size of Chinese/English sentences
-              </p>
-            </TooltipContent>
-          </Tooltip>
-          <Label className="text-sm font-medium text-muted-foreground">
-            Text:
-          </Label>
-          <div className="flex items-center gap-1 ml-auto">
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-6 h-6 p-0"
-              onClick={() =>
-                updateSetting(
-                  "sentenceFontSize",
-                  Math.max(sentenceFontSize - 0.25, 0.5)
-                )
-              }
-              disabled={sentenceFontSize <= 0.5}
-            >
-              <Minus className="w-3 h-3" />
-            </Button>
-            <span className="w-10 text-center font-medium text-xs">
+          <div className="flex items-center gap-2">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Type className="w-4 h-4 text-muted-foreground cursor-help" />
+              </TooltipTrigger>
+              <TooltipContent side="right">
+                <p>Sentence Font Size</p>
+                <p className="text-xs text-muted-foreground">
+                  Size of Chinese/English sentences
+                </p>
+              </TooltipContent>
+            </Tooltip>
+            <Label className="text-xs font-medium text-muted-foreground w-10">
+              Text:
+            </Label>
+            <Slider
+              value={[sentenceFontSize]}
+              onValueChange={([val]) => updateSetting("sentenceFontSize", val)}
+              min={0.5}
+              max={2}
+              step={0.1}
+              className="flex-1"
+            />
+            <span className="text-xs font-medium w-10 text-right">
               {(sentenceFontSize * 100).toFixed(0)}%
             </span>
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-6 h-6 p-0"
-              onClick={() =>
-                updateSetting(
-                  "sentenceFontSize",
-                  Math.min(sentenceFontSize + 0.25, 2)
-                )
-              }
-              disabled={sentenceFontSize >= 2}
-            >
-              <Plus className="w-3 h-3" />
-            </Button>
           </div>
         </div>
       </div>
