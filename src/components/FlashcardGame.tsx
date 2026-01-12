@@ -206,7 +206,8 @@ const FlashcardGame = () => {
                     seconds={timerDuration}
                     isRunning={isTimerRunning}
                     onComplete={handleTimerComplete}
-                    onToggle={toggleTimer}
+                    onToggle={showAnswer ? undefined : (hasEverStarted.current ? toggleTimer : startRound)}
+                    showStart={currentIndex === 0 && !hasEverStarted.current && !isTimerRunning && !showAnswer}
                   />
                 </div>
               )}
