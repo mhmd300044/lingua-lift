@@ -209,6 +209,15 @@ const FlashcardGame = () => {
           </div>
         </div>
 
+        {/* Progress bar - directly below image */}
+        <div className="w-full max-w-2xl mx-auto mt-2">
+          <ProgressBar
+            current={currentIndex}
+            total={flashcards.length}
+            onNavigate={handleProgressNavigate}
+          />
+        </div>
+
         {/* Content below image */}
         <div className="flex flex-col items-center gap-4 w-full max-w-2xl mx-auto py-2">
           {/* Sentences with navigation arrows */}
@@ -293,12 +302,6 @@ const FlashcardGame = () => {
             onStop={stop}
           />
 
-          {/* Progress bar */}
-          <ProgressBar
-            current={currentIndex}
-            total={flashcards.length}
-            onNavigate={handleProgressNavigate}
-          />
 
           {/* Excel upload */}
           <ExcelUpload
