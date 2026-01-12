@@ -162,17 +162,15 @@ const FlashcardGame = () => {
             />
           </div>
           
+          {/* Repetition count - lower left corner of image */}
+          <div className="absolute bottom-2 left-2 bg-card/80 backdrop-blur-sm px-2 py-1 rounded text-xs text-muted-foreground">
+            Repeat: {repeatCount}x
+          </div>
+          
           {/* Page navigation - lower right corner of image */}
           <div className="absolute bottom-2 right-2 bg-card/80 backdrop-blur-sm px-2 py-1 rounded text-sm font-medium text-foreground">
             {currentIndex + 1} / {flashcards.length}
           </div>
-        </div>
-
-        {/* Repetition count - below image on left */}
-        <div className="w-full max-w-2xl mx-auto flex items-center py-1">
-          <span className="text-xs text-muted-foreground">
-            Repeat: {repeatCount}x
-          </span>
         </div>
 
         {/* Content below image */}
