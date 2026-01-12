@@ -151,34 +151,36 @@ const SettingsSidebar = ({
     </Tooltip>
   );
 
-  // Dot state - minimal floating button
+  // Dot state - minimal floating button (positioned to align with collapsed/expanded toggle)
   if (sidebarState === 'dot') {
     return (
       <TooltipProvider delayDuration={100}>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-10 h-10 rounded-full p-0 bg-card/95 backdrop-blur-sm border shadow-lg hover:bg-muted"
-              onClick={cycleSidebarState}
-            >
-              <Settings className="w-5 h-5 text-muted-foreground" />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent side="right">
-            <p>Open Settings</p>
-          </TooltipContent>
-        </Tooltip>
+        <div className="flex flex-col p-2">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-9 h-8 p-0 bg-card/95 backdrop-blur-sm border shadow-lg hover:bg-muted"
+                onClick={cycleSidebarState}
+              >
+                <Settings className="w-4 h-4 text-muted-foreground" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="right">
+              <p>Open Settings</p>
+            </TooltipContent>
+          </Tooltip>
+        </div>
       </TooltipProvider>
     );
   }
 
-  // Collapsed state - icon-only sidebar positioned to left of image, matching image height
+  // Collapsed state - icon-only sidebar
   if (sidebarState === 'collapsed') {
     return (
       <TooltipProvider delayDuration={100}>
-        <div className="absolute top-0 left-0 h-full -translate-x-full flex flex-col bg-card/95 backdrop-blur-sm p-2 rounded-l-lg border shadow-lg">
+        <div className="flex flex-col bg-card/95 backdrop-blur-sm p-2 rounded-lg border shadow-lg h-full">
           {/* Top section */}
           <div className="flex flex-col gap-[6px]">
             {/* Toggle button */}
@@ -331,7 +333,7 @@ const SettingsSidebar = ({
   // Expanded state - full sidebar with labels
   return (
     <TooltipProvider delayDuration={100}>
-      <div className="flex flex-col gap-[6px] bg-card/95 backdrop-blur-sm p-3 rounded-lg border shadow-lg w-[280px]">
+      <div className="flex flex-col gap-[6px] bg-card/95 backdrop-blur-sm p-3 rounded-lg border shadow-lg w-[280px] h-full">
         {/* Row 1: Header with collapse button */}
         <div className="flex items-center gap-2 h-8">
           <Tooltip>

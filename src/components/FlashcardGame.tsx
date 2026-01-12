@@ -143,16 +143,10 @@ const FlashcardGame = () => {
     <div className="min-h-screen bg-background flex flex-col overflow-auto">
       {/* Main content - centered */}
       <div className="flex flex-col py-4 px-4">
-        {/* Image container with overlays */}
-        <div className="relative w-full max-w-2xl mx-auto aspect-[4/3] border-4 border-foreground/10 bg-card animate-fade-in rounded-lg">
-          <img
-            src={currentCard.imageUrl}
-            alt={currentCard.englishSentence}
-            className="w-full h-full object-cover"
-          />
-          
-          {/* Settings sidebar - positioned at upper left corner of image */}
-          <div className="absolute top-2 left-2 z-50">
+        {/* Image container with settings sidebar outside on left */}
+        <div className="relative w-full max-w-2xl mx-auto">
+          {/* Settings sidebar - positioned outside the image on the left */}
+          <div className="absolute top-0 left-0 -translate-x-full z-50 h-full">
             <SettingsSidebar
               settings={settings}
               updateSetting={updateSetting}
@@ -162,9 +156,18 @@ const FlashcardGame = () => {
             />
           </div>
           
-          {/* Page navigation - lower right corner of image */}
-          <div className="absolute bottom-2 right-2 bg-card/80 backdrop-blur-sm px-2 py-1 rounded text-sm font-medium text-foreground">
-            {currentIndex + 1} / {flashcards.length}
+          {/* Image */}
+          <div className="aspect-[4/3] border-4 border-foreground/10 bg-card animate-fade-in rounded-lg overflow-hidden relative">
+            <img
+              src={currentCard.imageUrl}
+              alt={currentCard.englishSentence}
+              className="w-full h-full object-cover"
+            />
+            
+            {/* Page navigation - lower right corner of image */}
+            <div className="absolute bottom-2 right-2 bg-card/80 backdrop-blur-sm px-2 py-1 rounded text-sm font-medium text-foreground">
+              {currentIndex + 1} / {flashcards.length}
+            </div>
           </div>
         </div>
 
