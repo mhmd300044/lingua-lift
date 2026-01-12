@@ -191,6 +191,14 @@ const SettingsSidebar = ({
               <ChevronRight className="w-4 h-4" />
             </Button>
 
+            {/* Quiz Mode toggle */}
+            <IconButton
+              icon={<Lightbulb className="w-4 h-4" />}
+              tooltip="Quiz Mode"
+              onClick={() => onQuizModeChange(!quizMode)}
+              isActive={quizMode}
+            />
+
             {/* Timer with popover */}
             <Popover>
               <PopoverTrigger asChild>
@@ -239,14 +247,6 @@ const SettingsSidebar = ({
               tooltip="Auto-Advance to Next Card"
               onClick={() => updateSetting("autoAdvance", !autoAdvance)}
               isActive={autoAdvance}
-            />
-
-            {/* Quiz Mode toggle */}
-            <IconButton
-              icon={<Lightbulb className="w-4 h-4" />}
-              tooltip="Quiz Mode"
-              onClick={() => onQuizModeChange(!quizMode)}
-              isActive={quizMode}
             />
 
             {/* Colors toggle */}
