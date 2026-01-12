@@ -14,7 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      flashcard_custom_images: {
+        Row: {
+          created_at: string
+          english_sentence: string
+          flashcard_id: number
+          id: string
+          image_url: string
+        }
+        Insert: {
+          created_at?: string
+          english_sentence: string
+          flashcard_id: number
+          id?: string
+          image_url: string
+        }
+        Update: {
+          created_at?: string
+          english_sentence?: string
+          flashcard_id?: number
+          id?: string
+          image_url?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
