@@ -188,7 +188,7 @@ const FlashcardGame = () => {
       {...swipeHandlers}
     >
       {/* Main content - fills viewport with minimal padding */}
-      <div className="flex flex-col flex-1 min-h-0 pt-1 pb-0.5 px-1 sm:pt-2 sm:pb-1 sm:px-2">
+      <div className="flex flex-col flex-1 min-h-0 pt-0.5 pb-0 px-0.5 sm:pt-1 sm:pb-0 sm:px-1">
         {/* Image container with overlays - larger responsive height */}
         <div className="relative w-full max-w-2xl mx-auto flex-shrink-0 border-4 border-foreground/10 bg-card animate-fade-in rounded-lg overflow-hidden"
           style={{ height: 'clamp(150px, 45vh, 500px)' }}>
@@ -232,8 +232,8 @@ const FlashcardGame = () => {
           />
         </div>
 
-        {/* Content below image - flex-1 to fill remaining space, no top padding */}
-        <div className="flex flex-col items-center justify-center gap-1 sm:gap-2 w-full max-w-2xl mx-auto flex-1 min-h-0 overflow-y-auto">
+        {/* Content below image - flex-1 to fill remaining space, minimal gap */}
+        <div className="flex flex-col items-center justify-center gap-0.5 sm:gap-1 w-full max-w-2xl mx-auto flex-1 min-h-0 overflow-y-auto">
           {/* Sentences with navigation arrows */}
           <div className="relative w-full flex items-center flex-shrink-0">
             {/* Left arrow - extended clickable area */}
