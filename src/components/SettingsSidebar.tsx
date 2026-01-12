@@ -174,11 +174,11 @@ const SettingsSidebar = ({
     );
   }
 
-  // Collapsed state - icon-only sidebar positioned to left of image, matching image height
+  // Collapsed state - icon-only sidebar overlaying the image
   if (sidebarState === 'collapsed') {
     return (
       <TooltipProvider delayDuration={100}>
-        <div className="absolute top-0 left-0 h-full -translate-x-full flex flex-col bg-card/95 backdrop-blur-sm p-2 rounded-l-lg border shadow-lg">
+        <div className="flex flex-col bg-card/80 backdrop-blur-sm p-2 rounded-lg border shadow-lg">
           {/* Top section */}
           <div className="flex flex-col gap-[6px]">
             {/* Toggle button */}
