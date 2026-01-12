@@ -132,7 +132,7 @@ const FlashcardGame = () => {
   }, [currentIndex, quizMode, showAnswer]);
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center pl-[60px]">
+    <div className="min-h-screen bg-background flex flex-col overflow-auto">
       {/* Settings sidebar - overlays content when expanded */}
       <SettingsSidebar
         settings={settings}
@@ -140,10 +140,10 @@ const FlashcardGame = () => {
         resetToDefaults={resetToDefaults}
       />
 
-      {/* Main content - full width */}
-      <div className="flex flex-col items-center w-full max-w-md">
+      {/* Main content - starts right after collapsed sidebar, scrollable */}
+      <div className="flex flex-col ml-[60px] py-4">
         {/* Image container with overlapping controls */}
-        <div className="relative w-full aspect-[4/3] overflow-hidden border-y-4 border-foreground/10 bg-card animate-fade-in">
+        <div className="relative w-full max-w-2xl mx-auto aspect-[4/3] overflow-hidden border-4 border-foreground/10 bg-card animate-fade-in rounded-lg">
           <img
             src={currentCard.imageUrl}
             alt={currentCard.englishSentence}
@@ -176,14 +176,14 @@ const FlashcardGame = () => {
         </div>
 
         {/* Repetition count - below image on left */}
-        <div className="w-full flex items-center px-2 py-1">
+        <div className="w-full max-w-2xl mx-auto flex items-center py-1">
           <span className="text-xs text-muted-foreground">
             Repeat: {repeatCount}x
           </span>
         </div>
 
         {/* Content below image */}
-        <div className="flex flex-col items-center gap-4 w-full px-2 py-2">
+        <div className="flex flex-col items-center gap-4 w-full max-w-2xl mx-auto py-2">
           {/* English sentence */}
           <EnglishSentence flashcard={currentCard} showAnswer={showAnswer} showColorsEarly={showColorsEarly} fontSize={sentenceFontSize} />
 
@@ -224,7 +224,7 @@ const FlashcardGame = () => {
           />
 
           {/* Navigation */}
-          <div className="flex items-center gap-4 mt-4">
+          <div className="flex items-center gap-4 mt-4 pb-4">
             <Button
               variant="outline"
               size="lg"
