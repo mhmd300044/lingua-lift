@@ -1,8 +1,6 @@
 import { useState } from "react";
 import {
   Timer,
-  Minus,
-  Plus,
   Eye,
   EyeOff,
   SkipForward,
@@ -76,11 +74,11 @@ const SettingsSidebar = ({
         <Button
           variant="outline"
           size="sm"
-          className={`flex items-center gap-2 transition-all ${
+          className={`flex items-center gap-2 h-8 transition-all ${
             isOn
               ? "bg-primary text-primary-foreground border-primary hover:bg-primary/90"
               : "bg-card/80 text-muted-foreground hover:bg-muted"
-          } ${isCollapsed ? "w-9 h-9 p-0 justify-center" : ""}`}
+          } ${isCollapsed ? "w-9 p-0 justify-center" : ""}`}
           onClick={onToggle}
         >
           {isOn ? iconOn : iconOff}
@@ -113,7 +111,7 @@ const SettingsSidebar = ({
         <Button
           variant="outline"
           size="sm"
-          className={`w-9 h-9 p-0 justify-center transition-all ${
+          className={`w-9 h-8 p-0 justify-center transition-all ${
             isActive
               ? "bg-primary text-primary-foreground border-primary hover:bg-primary/90"
               : "bg-card/80 text-muted-foreground hover:bg-muted"
@@ -134,18 +132,18 @@ const SettingsSidebar = ({
     </Tooltip>
   );
 
-  // Compact icon shortcuts for collapsed state - same height as expanded
+  // Collapsed state - same number of rows as expanded
   if (isCollapsed) {
     return (
       <TooltipProvider delayDuration={100}>
-        <div className="fixed top-4 left-4 flex flex-col gap-1 z-50 bg-card/95 backdrop-blur-sm p-2 rounded-lg border shadow-lg">
-          {/* Expand button - same position as collapse button */}
+        <div className="fixed top-4 left-4 flex flex-col gap-[6px] z-50 bg-card/95 backdrop-blur-sm p-2 rounded-lg border shadow-lg">
+          {/* Row 1: Expand button */}
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
                 variant="ghost"
                 size="sm"
-                className="w-9 h-9 p-0"
+                className="w-9 h-8 p-0"
                 onClick={() => setIsCollapsed(false)}
               >
                 <ChevronRight className="w-4 h-4" />
@@ -156,31 +154,57 @@ const SettingsSidebar = ({
             </TooltipContent>
           </Tooltip>
 
-          {/* Timer - icon only */}
-          <IconButton
-            icon={<Timer className="w-4 h-4" />}
-            tooltip={`Timer: ${timerDuration}s`}
-          />
+          {/* Row 2: Timer with popover */}
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-9 h-8 p-0 justify-center bg-card/80 text-muted-foreground hover:bg-muted"
+              >
+                <Timer className="w-4 h-4" />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent side="right" className="w-56 p-3">
+              <Label className="text-[10px] text-muted-foreground mb-2 block">
+                Timer: {timerDuration}s
+              </Label>
+              <Slider
+                value={[timerDuration]}
+                onValueChange={([val]) => updateSetting("timerDuration", Math.round(val))}
+                min={1}
+                max={30}
+                step={1}
+                className="w-full"
+              />
+            </PopoverContent>
+          </Popover>
 
-          {/* Toggle buttons - all in single column */}
+          {/* Row 3: Pinyin toggle */}
           <IconButton
             icon={showPinyin ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
             tooltip="Show Pinyin in Sentence"
             onClick={() => updateSetting("showPinyin", !showPinyin)}
             isActive={showPinyin}
           />
+
+          {/* Row 4: Quiz Pinyin toggle */}
           <IconButton
             icon={<Languages className="w-4 h-4" />}
             tooltip="Show Pinyin in Quiz Options"
             onClick={() => updateSetting("showQuizPinyin", !showQuizPinyin)}
             isActive={showQuizPinyin}
           />
+
+          {/* Row 5: Auto-advance toggle */}
           <IconButton
             icon={<SkipForward className="w-4 h-4" />}
             tooltip="Auto-Advance to Next Card"
             onClick={() => updateSetting("autoAdvance", !autoAdvance)}
             isActive={autoAdvance}
           />
+
+          {/* Row 6: Colors toggle */}
           <IconButton
             icon={<Palette className="w-4 h-4" />}
             tooltip="Show Colors Before Answer"
@@ -188,13 +212,13 @@ const SettingsSidebar = ({
             isActive={showColorsEarly}
           />
 
-          {/* Quiz font size - separate icon with popover */}
+          {/* Row 7: Quiz font size with popover */}
           <Popover>
             <PopoverTrigger asChild>
               <Button
                 variant="outline"
                 size="sm"
-                className="w-9 h-9 p-0 justify-center bg-card/80 text-muted-foreground hover:bg-muted"
+                className="w-9 h-8 p-0 justify-center bg-card/80 text-muted-foreground hover:bg-muted"
               >
                 <Type className="w-4 h-4" />
               </Button>
@@ -214,13 +238,13 @@ const SettingsSidebar = ({
             </PopoverContent>
           </Popover>
 
-          {/* Text font size - separate icon with popover */}
+          {/* Row 8: Text font size with popover */}
           <Popover>
             <PopoverTrigger asChild>
               <Button
                 variant="outline"
                 size="sm"
-                className="w-9 h-9 p-0 justify-center bg-card/80 text-muted-foreground hover:bg-muted"
+                className="w-9 h-8 p-0 justify-center bg-card/80 text-muted-foreground hover:bg-muted"
               >
                 <Type className="w-3.5 h-3.5" />
               </Button>
@@ -246,15 +270,15 @@ const SettingsSidebar = ({
 
   return (
     <TooltipProvider delayDuration={100}>
-      <div className="fixed top-4 left-4 flex flex-col gap-2 z-50 bg-card/95 backdrop-blur-sm p-3 rounded-lg border shadow-lg w-[280px]">
-        {/* Header with collapse button at top-left for consistent position */}
-        <div className="flex items-center gap-2 mb-1">
+      <div className="fixed top-4 left-4 flex flex-col gap-[6px] z-50 bg-card/95 backdrop-blur-sm p-3 rounded-lg border shadow-lg w-[280px]">
+        {/* Row 1: Header with collapse button */}
+        <div className="flex items-center gap-2 h-8">
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
                 variant="ghost"
                 size="sm"
-                className="w-9 h-9 p-0 -ml-1"
+                className="w-9 h-8 p-0 -ml-1"
                 onClick={() => setIsCollapsed(true)}
               >
                 <ChevronLeft className="w-4 h-4" />
@@ -282,49 +306,30 @@ const SettingsSidebar = ({
           </Tooltip>
         </div>
 
-        {/* Timer duration */}
-        <div className="flex items-center gap-2 bg-muted/50 px-3 py-1.5 rounded-md">
+        {/* Row 2: Timer duration slider */}
+        <div className="flex items-center gap-2 bg-muted/50 px-3 h-8 rounded-md">
           <Tooltip>
             <TooltipTrigger asChild>
-              <Timer className="w-4 h-4 text-muted-foreground cursor-help" />
+              <Timer className="w-4 h-4 text-muted-foreground cursor-help shrink-0" />
             </TooltipTrigger>
             <TooltipContent side="right">
               <p>Timer Duration</p>
-              <p className="text-xs text-muted-foreground">
-                How long before answer reveals
-              </p>
             </TooltipContent>
           </Tooltip>
-          <Label className="text-sm font-medium text-muted-foreground">
+          <Label className="text-[10px] font-medium text-muted-foreground shrink-0">
             Timer:
           </Label>
-          <div className="flex items-center gap-1 ml-auto">
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-6 h-6 p-0"
-              onClick={() =>
-                updateSetting("timerDuration", Math.max(timerDuration - 1, 1))
-              }
-              disabled={timerDuration <= 1}
-            >
-              <Minus className="w-3 h-3" />
-            </Button>
-            <span className="w-6 text-center font-medium text-sm">
-              {timerDuration}s
-            </span>
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-6 h-6 p-0"
-              onClick={() =>
-                updateSetting("timerDuration", Math.min(timerDuration + 1, 30))
-              }
-              disabled={timerDuration >= 30}
-            >
-              <Plus className="w-3 h-3" />
-            </Button>
-          </div>
+          <Slider
+            value={[timerDuration]}
+            onValueChange={([val]) => updateSetting("timerDuration", Math.round(val))}
+            min={1}
+            max={30}
+            step={1}
+            className="flex-1 min-w-[120px]"
+          />
+          <span className="text-[10px] font-medium w-6 text-right shrink-0">
+            {timerDuration}s
+          </span>
         </div>
 
         {/* Toggle buttons */}
@@ -364,8 +369,8 @@ const SettingsSidebar = ({
           tooltip="Show color hints before or after revealing the answer"
         />
 
-        {/* Quiz font size slider */}
-        <div className="flex items-center gap-2 bg-muted/50 px-3 py-1.5 rounded-md">
+        {/* Row 7: Quiz font size slider */}
+        <div className="flex items-center gap-2 bg-muted/50 px-3 h-8 rounded-md">
           <Tooltip>
             <TooltipTrigger asChild>
               <Type className="w-4 h-4 text-muted-foreground cursor-help shrink-0" />
@@ -390,8 +395,8 @@ const SettingsSidebar = ({
           </span>
         </div>
 
-        {/* Text font size slider */}
-        <div className="flex items-center gap-2 bg-muted/50 px-3 py-1.5 rounded-md">
+        {/* Row 8: Text font size slider */}
+        <div className="flex items-center gap-2 bg-muted/50 px-3 h-8 rounded-md">
           <Tooltip>
             <TooltipTrigger asChild>
               <Type className="w-4 h-4 text-muted-foreground cursor-help shrink-0" />
