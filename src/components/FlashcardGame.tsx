@@ -132,7 +132,7 @@ const FlashcardGame = () => {
   }, [currentIndex, quizMode, showAnswer]);
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center">
+    <div className="min-h-screen bg-background flex flex-col items-center justify-center pl-[60px]">
       {/* Settings sidebar - overlays content when expanded */}
       <SettingsSidebar
         settings={settings}
@@ -142,17 +142,23 @@ const FlashcardGame = () => {
 
       {/* Main content - full width */}
       <div className="flex flex-col items-center w-full max-w-md">
-        {/* Controls above image */}
-        <div className="w-full flex items-center justify-between px-2 py-2">
-          {/* Left: Sentence counter */}
-          <span className="text-sm font-medium text-muted-foreground">
-            {currentIndex + 1} / {flashcards.length}
-          </span>
+        {/* Image container with overlapping controls */}
+        <div className="relative w-full aspect-[4/3] overflow-hidden border-y-4 border-foreground/10 bg-card animate-fade-in">
+          <img
+            src={currentCard.imageUrl}
+            alt={currentCard.englishSentence}
+            className="w-full h-full object-cover"
+          />
           
-          {/* Right: Quiz mode toggle */}
-          <div className="flex items-center gap-2 bg-card/80 backdrop-blur-sm px-3 py-1.5 rounded-lg border">
-            <Lightbulb className="w-4 h-4 text-muted-foreground" />
-            <Label htmlFor="quiz-mode" className="text-sm font-medium">
+          {/* Sentence counter - overlapping top left */}
+          <div className="absolute top-2 left-2 bg-black/60 backdrop-blur-sm text-white px-2 py-1 rounded text-sm font-medium">
+            {currentIndex + 1} / {flashcards.length}
+          </div>
+          
+          {/* Quiz mode toggle - overlapping top right */}
+          <div className="absolute top-2 right-2 flex items-center gap-2 bg-black/60 backdrop-blur-sm px-2 py-1 rounded">
+            <Lightbulb className="w-4 h-4 text-white" />
+            <Label htmlFor="quiz-mode" className="text-sm font-medium text-white">
               Quiz
             </Label>
             <Switch
@@ -167,15 +173,6 @@ const FlashcardGame = () => {
               }}
             />
           </div>
-        </div>
-
-        {/* Image - full width */}
-        <div className="relative w-full aspect-[4/3] overflow-hidden border-y-4 border-foreground/10 bg-card animate-fade-in">
-          <img
-            src={currentCard.imageUrl}
-            alt={currentCard.englishSentence}
-            className="w-full h-full object-cover"
-          />
         </div>
 
         {/* Repetition count - below image on left */}
