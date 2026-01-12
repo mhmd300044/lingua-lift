@@ -75,7 +75,7 @@ const ProgressBar = ({ current, total, onNavigate }: ProgressBarProps) => {
           className="absolute top-0 left-0 h-full bg-primary rounded-full transition-all duration-150 ease-out"
           style={{ width: `${progressPercentage}%` }}
         />
-        
+
         {/* Drag handle */}
         <div
           className={`absolute top-1/2 -translate-y-1/2 w-5 h-5 bg-primary-foreground border-2 border-primary rounded-full shadow-md transition-transform ${
@@ -83,12 +83,6 @@ const ProgressBar = ({ current, total, onNavigate }: ProgressBarProps) => {
           }`}
           style={{ left: `calc(${progressPercentage}% - 10px)` }}
         />
-      </div>
-      
-      {/* Labels */}
-      <div className="flex justify-between mt-1 text-xs text-muted-foreground">
-        <span>{current + 1} / {total}</span>
-        <span>{Math.round(progressPercentage)}% complete</span>
       </div>
     </div>
   );
