@@ -1,4 +1,4 @@
-import { Timer, Minus, Plus, Eye, EyeOff, SkipForward, Palette } from "lucide-react";
+import { Timer, Minus, Plus, Eye, EyeOff, SkipForward, Palette, Type } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 
@@ -13,6 +13,10 @@ interface GameSettingsProps {
   setAutoAdvance: (auto: boolean) => void;
   showColorsEarly: boolean;
   setShowColorsEarly: (show: boolean) => void;
+  quizFontSize: number;
+  setQuizFontSize: (size: number) => void;
+  sentenceFontSize: number;
+  setSentenceFontSize: (size: number) => void;
 }
 
 const GameSettings = ({ 
@@ -25,7 +29,11 @@ const GameSettings = ({
   autoAdvance,
   setAutoAdvance,
   showColorsEarly,
-  setShowColorsEarly
+  setShowColorsEarly,
+  quizFontSize,
+  setQuizFontSize,
+  sentenceFontSize,
+  setSentenceFontSize
 }: GameSettingsProps) => {
   const increment = () => {
     setTimerDuration(Math.min(timerDuration + 1, 30));
@@ -102,6 +110,60 @@ const GameSettings = ({
         <Palette className="w-4 h-4" />
         <span className="text-sm">Colors: {showColorsEarly ? "Early" : "After"}</span>
       </Button>
+
+      {/* Quiz Font Size */}
+      <div className="flex items-center gap-2 bg-card/80 backdrop-blur-sm px-3 py-1.5 rounded-lg border shadow-sm">
+        <Type className="w-4 h-4 text-muted-foreground" />
+        <Label className="text-sm font-medium text-muted-foreground">Quiz:</Label>
+        <div className="flex items-center gap-1">
+          <Button
+            variant="outline"
+            size="sm"
+            className="w-6 h-6 p-0"
+            onClick={() => setQuizFontSize(Math.max(quizFontSize - 0.25, 0.5))}
+            disabled={quizFontSize <= 0.5}
+          >
+            <Minus className="w-3 h-3" />
+          </Button>
+          <span className="w-10 text-center font-medium text-sm">{(quizFontSize * 100).toFixed(0)}%</span>
+          <Button
+            variant="outline"
+            size="sm"
+            className="w-6 h-6 p-0"
+            onClick={() => setQuizFontSize(Math.min(quizFontSize + 0.25, 2))}
+            disabled={quizFontSize >= 2}
+          >
+            <Plus className="w-3 h-3" />
+          </Button>
+        </div>
+      </div>
+
+      {/* Sentence Font Size */}
+      <div className="flex items-center gap-2 bg-card/80 backdrop-blur-sm px-3 py-1.5 rounded-lg border shadow-sm">
+        <Type className="w-4 h-4 text-muted-foreground" />
+        <Label className="text-sm font-medium text-muted-foreground">Sentence:</Label>
+        <div className="flex items-center gap-1">
+          <Button
+            variant="outline"
+            size="sm"
+            className="w-6 h-6 p-0"
+            onClick={() => setSentenceFontSize(Math.max(sentenceFontSize - 0.25, 0.5))}
+            disabled={sentenceFontSize <= 0.5}
+          >
+            <Minus className="w-3 h-3" />
+          </Button>
+          <span className="w-10 text-center font-medium text-sm">{(sentenceFontSize * 100).toFixed(0)}%</span>
+          <Button
+            variant="outline"
+            size="sm"
+            className="w-6 h-6 p-0"
+            onClick={() => setSentenceFontSize(Math.min(sentenceFontSize + 0.25, 2))}
+            disabled={sentenceFontSize >= 2}
+          >
+            <Plus className="w-3 h-3" />
+          </Button>
+        </div>
+      </div>
     </div>
   );
 };

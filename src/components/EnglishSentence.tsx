@@ -4,9 +4,10 @@ interface EnglishSentenceProps {
   flashcard: Flashcard;
   showAnswer: boolean;
   showColorsEarly?: boolean;
+  fontSize?: number;
 }
 
-const EnglishSentence = ({ flashcard, showAnswer, showColorsEarly = false }: EnglishSentenceProps) => {
+const EnglishSentence = ({ flashcard, showAnswer, showColorsEarly = false, fontSize = 1 }: EnglishSentenceProps) => {
   const { englishSentence, wordMappings = [], missingWordIndex } = flashcard;
 
   // Parse the English sentence into words (split by spaces, keep punctuation attached)
@@ -42,8 +43,13 @@ const EnglishSentence = ({ flashcard, showAnswer, showColorsEarly = false }: Eng
     return wordColors[colorIndex];
   };
 
+  const baseFontSize = 24 * fontSize;
+
   return (
-    <p className="text-2xl font-medium text-foreground text-center font-body animate-fade-in">
+    <p 
+      className="font-medium text-foreground text-center font-body animate-fade-in"
+      style={{ fontSize: `${baseFontSize}px` }}
+    >
       {words.map((word, index) => {
         const color = getWordColor(word);
         const cleanWord = word.toLowerCase().replace(/[.,!?]/g, "");

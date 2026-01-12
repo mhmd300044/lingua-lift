@@ -27,6 +27,7 @@ interface QuizOptionsProps {
   onWrongAnswer: () => void;
   showAnswer: boolean;
   showQuizPinyin: boolean;
+  quizFontSize: number;
 }
 
 // Sound effects
@@ -65,7 +66,8 @@ const QuizOptions = ({
   onCorrectAnswer, 
   onWrongAnswer, 
   showAnswer, 
-  showQuizPinyin 
+  showQuizPinyin,
+  quizFontSize = 1
 }: QuizOptionsProps) => {
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [wrongSelections, setWrongSelections] = useState<string[]>([]);
@@ -123,6 +125,10 @@ const QuizOptions = ({
     }
   }, [flashcard.id]);
 
+  // Calculate font size based on quizFontSize multiplier
+  const baseFontSize = 18 * quizFontSize;
+  const pinyinSize = 12 * quizFontSize;
+
   return (
     <div className="grid grid-cols-2 gap-3 w-full max-w-sm animate-fade-in">
       {shuffledOptions.map((option, index) => {
@@ -132,7 +138,7 @@ const QuizOptions = ({
         const isShaking = option === shakeOption;
         const pinyin = getPinyin(option);
         
-        let className = "h-auto min-h-14 text-lg font-chinese transition-all duration-200 flex flex-col items-center justify-center py-2";
+        let className = "h-auto min-h-14 min-w-[120px] font-chinese transition-all duration-200 flex flex-col items-center justify-center py-2";
         
         // Only show correct answer styling when showAnswer is true OR user selected correctly
         if (showAnswer || selectedOption === correctAnswer) {
@@ -160,9 +166,9 @@ const QuizOptions = ({
             onClick={() => handleOptionClick(option)}
             disabled={showAnswer || selectedOption === correctAnswer || wasSelectedWrong}
           >
-            <span>{option}</span>
+            <span style={{ fontSize: `${baseFontSize}px` }}>{option}</span>
             {showQuizPinyin && pinyin && (
-              <span className="text-xs opacity-70 mt-0.5">{pinyin}</span>
+              <span className="opacity-70 mt-0.5" style={{ fontSize: `${pinyinSize}px` }}>{pinyin}</span>
             )}
           </Button>
         );

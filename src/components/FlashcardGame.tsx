@@ -23,6 +23,8 @@ const FlashcardGame = () => {
   const [showQuizPinyin, setShowQuizPinyin] = useState(false);
   const [autoAdvance, setAutoAdvance] = useState(false);
   const [showColorsEarly, setShowColorsEarly] = useState(false);
+  const [quizFontSize, setQuizFontSize] = useState(1);
+  const [sentenceFontSize, setSentenceFontSize] = useState(1);
   const hasStarted = useRef(false);
 
   const currentCard = flashcards[currentIndex];
@@ -173,6 +175,10 @@ const FlashcardGame = () => {
           setAutoAdvance={setAutoAdvance}
           showColorsEarly={showColorsEarly}
           setShowColorsEarly={setShowColorsEarly}
+          quizFontSize={quizFontSize}
+          setQuizFontSize={setQuizFontSize}
+          sentenceFontSize={sentenceFontSize}
+          setSentenceFontSize={setSentenceFontSize}
         />
       </div>
 
@@ -188,7 +194,7 @@ const FlashcardGame = () => {
         </div>
 
         {/* English sentence */}
-        <EnglishSentence flashcard={currentCard} showAnswer={showAnswer} showColorsEarly={showColorsEarly} />
+        <EnglishSentence flashcard={currentCard} showAnswer={showAnswer} showColorsEarly={showColorsEarly} fontSize={sentenceFontSize} />
 
         {/* Timer or Quiz options */}
         {!quizMode && (
@@ -210,11 +216,12 @@ const FlashcardGame = () => {
             onWrongAnswer={handleQuizWrong}
             showAnswer={showAnswer}
             showQuizPinyin={showQuizPinyin}
+            quizFontSize={quizFontSize}
           />
         )}
 
         {/* Chinese sentence */}
-        <ChineseSentence flashcard={currentCard} showAnswer={showAnswer} showPinyin={showPinyin} showColorsEarly={showColorsEarly} />
+        <ChineseSentence flashcard={currentCard} showAnswer={showAnswer} showPinyin={showPinyin} showColorsEarly={showColorsEarly} fontSize={sentenceFontSize} />
 
         {/* Voice controls - always visible */}
         <VoiceControls
