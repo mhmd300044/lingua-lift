@@ -223,8 +223,8 @@ const FlashcardGame = () => {
           </div>
         </div>
 
-        {/* Progress bar - directly below image */}
-        <div className="w-full max-w-2xl mx-auto mt-1 flex-shrink-0">
+        {/* Progress bar - directly below image, no margin */}
+        <div className="w-full max-w-2xl mx-auto flex-shrink-0">
           <ProgressBar
             current={currentIndex}
             total={flashcards.length}
@@ -232,8 +232,8 @@ const FlashcardGame = () => {
           />
         </div>
 
-        {/* Content below image - flex-1 to fill remaining space */}
-        <div className="flex flex-col items-center justify-center gap-1 sm:gap-2 w-full max-w-2xl mx-auto flex-1 min-h-0 overflow-y-auto py-1">
+        {/* Content below image - flex-1 to fill remaining space, no top padding */}
+        <div className="flex flex-col items-center justify-center gap-1 sm:gap-2 w-full max-w-2xl mx-auto flex-1 min-h-0 overflow-y-auto">
           {/* Sentences with navigation arrows */}
           <div className="relative w-full flex items-center flex-shrink-0">
             {/* Left arrow - extended clickable area */}
