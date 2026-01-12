@@ -8,6 +8,7 @@ export interface GameSettingsState {
   showColorsEarly: boolean;
   quizFontSize: number;
   sentenceFontSize: number;
+  imageRatio: number;
 }
 
 const DEFAULT_SETTINGS: GameSettingsState = {
@@ -18,6 +19,7 @@ const DEFAULT_SETTINGS: GameSettingsState = {
   showColorsEarly: false,
   quizFontSize: 1.3,
   sentenceFontSize: 1.1,
+  imageRatio: 40,
 };
 
 const STORAGE_KEY = "flashcard-game-settings";

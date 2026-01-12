@@ -16,6 +16,7 @@ import {
   Upload,
   Download,
   X,
+  SplitSquareVertical,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -229,6 +230,7 @@ const SettingsSidebar = ({
     showColorsEarly,
     quizFontSize,
     sentenceFontSize,
+    imageRatio,
   } = settings;
 
   // Toggle button component with clear on/off states
@@ -482,6 +484,36 @@ const SettingsSidebar = ({
               </PopoverContent>
             </Popover>
 
+            {/* Layout ratio with popover */}
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className={`w-9 h-8 p-0 justify-center transition-all ${
+                    imageRatio !== 40
+                      ? "bg-primary text-primary-foreground border-primary hover:bg-primary/90"
+                      : "bg-card/80 text-muted-foreground hover:bg-muted"
+                  }`}
+                >
+                  <SplitSquareVertical className="w-4 h-4" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent side="right" className="w-56 p-3">
+                <Label className="text-[10px] text-muted-foreground mb-2 block">
+                  Image: {imageRatio}% / Content: {100 - imageRatio}%
+                </Label>
+                <Slider
+                  value={[imageRatio]}
+                  onValueChange={([val]) => updateSetting("imageRatio", Math.round(val))}
+                  min={20}
+                  max={70}
+                  step={5}
+                  className="w-full"
+                />
+              </PopoverContent>
+            </Popover>
+
             {/* Upload button */}
             <Dialog>
               <DialogTrigger asChild>
@@ -726,6 +758,32 @@ const SettingsSidebar = ({
           />
           <span className="text-[10px] font-medium w-8 text-right shrink-0">
             {(sentenceFontSize * 100).toFixed(0)}%
+          </span>
+        </div>
+
+        {/* Layout ratio slider */}
+        <div className="flex items-center gap-2 bg-muted/50 px-3 h-8 rounded-md">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <SplitSquareVertical className="w-4 h-4 text-muted-foreground cursor-help shrink-0" />
+            </TooltipTrigger>
+            <TooltipContent side="right">
+              <p>Layout Ratio (Image/Content)</p>
+            </TooltipContent>
+          </Tooltip>
+          <Label className="text-[10px] font-medium text-muted-foreground shrink-0">
+            Layout:
+          </Label>
+          <Slider
+            value={[imageRatio]}
+            onValueChange={([val]) => updateSetting("imageRatio", Math.round(val))}
+            min={20}
+            max={70}
+            step={5}
+            className="flex-1 min-w-[120px]"
+          />
+          <span className="text-[10px] font-medium w-12 text-right shrink-0">
+            {imageRatio}/{100 - imageRatio}
           </span>
         </div>
 
