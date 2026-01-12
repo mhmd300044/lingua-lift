@@ -151,11 +151,11 @@ const SettingsSidebar = ({
     </Tooltip>
   );
 
-  // Dot state - minimal floating button (positioned to align with collapsed/expanded toggle)
+  // Dot state - minimal floating button positioned outside image on left
   if (sidebarState === 'dot') {
     return (
       <TooltipProvider delayDuration={100}>
-        <div className="flex flex-col p-2">
+        <div className="absolute top-0 left-0 -translate-x-full p-2">
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
@@ -176,22 +176,27 @@ const SettingsSidebar = ({
     );
   }
 
-  // Collapsed state - icon-only sidebar
+  // Collapsed state - toggle outside, icons overlay image
   if (sidebarState === 'collapsed') {
     return (
       <TooltipProvider delayDuration={100}>
-        <div className="flex flex-col bg-card/95 backdrop-blur-sm p-2 rounded-lg border shadow-lg h-full">
-          {/* Top section */}
-          <div className="flex flex-col gap-[6px]">
-            {/* Toggle button */}
+        <div className="flex h-full">
+          {/* Toggle button - outside image */}
+          <div className="absolute top-0 left-0 -translate-x-full p-2">
             <Button
-              variant="ghost"
+              variant="outline"
               size="sm"
-              className="w-9 h-8 p-0"
+              className="w-9 h-8 p-0 bg-card/95 backdrop-blur-sm border shadow-lg hover:bg-muted"
               onClick={cycleSidebarState}
             >
               <ChevronRight className="w-4 h-4" />
             </Button>
+          </div>
+          
+          {/* Icons sidebar - overlays image */}
+          <div className="flex flex-col bg-card/95 backdrop-blur-sm p-2 rounded-r-lg border-r border-y shadow-lg h-full">
+            {/* Top section */}
+            <div className="flex flex-col gap-[6px]">
 
             {/* Quiz Mode toggle */}
             <IconButton
@@ -324,50 +329,50 @@ const SettingsSidebar = ({
                 />
               </PopoverContent>
             </Popover>
+            </div>
           </div>
         </div>
       </TooltipProvider>
     );
   }
 
-  // Expanded state - full sidebar with labels
+  // Expanded state - toggle outside, full sidebar overlays image
   return (
     <TooltipProvider delayDuration={100}>
-      <div className="flex flex-col gap-[6px] bg-card/95 backdrop-blur-sm p-3 rounded-lg border shadow-lg w-[280px] h-full">
-        {/* Row 1: Header with collapse button */}
-        <div className="flex items-center gap-2 h-8">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="w-9 h-8 p-0 -ml-1"
-                onClick={cycleSidebarState}
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="right">
-              <p>Collapse Sidebar</p>
-            </TooltipContent>
-          </Tooltip>
-          <span className="text-sm font-semibold text-foreground">Settings</span>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="w-7 h-7 p-0 ml-auto"
-                onClick={resetToDefaults}
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="right">
-              <p>Reset to Defaults</p>
-            </TooltipContent>
-          </Tooltip>
+      <div className="flex h-full">
+        {/* Toggle button - outside image */}
+        <div className="absolute top-0 left-0 -translate-x-full p-2">
+          <Button
+            variant="outline"
+            size="sm"
+            className="w-9 h-8 p-0 bg-card/95 backdrop-blur-sm border shadow-lg hover:bg-muted"
+            onClick={cycleSidebarState}
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </Button>
         </div>
+        
+        {/* Full sidebar - overlays image */}
+        <div className="flex flex-col gap-[6px] bg-card/95 backdrop-blur-sm p-3 rounded-r-lg border-r border-y shadow-lg w-[280px] h-full">
+          {/* Row 1: Header */}
+          <div className="flex items-center gap-2 h-8">
+            <span className="text-sm font-semibold text-foreground">Settings</span>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="w-7 h-7 p-0 ml-auto"
+                  onClick={resetToDefaults}
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="right">
+                <p>Reset to Defaults</p>
+              </TooltipContent>
+            </Tooltip>
+          </div>
 
         {/* Row 2: Timer duration slider */}
         <div className="flex items-center gap-2 bg-muted/50 px-3 h-8 rounded-md">
@@ -492,6 +497,7 @@ const SettingsSidebar = ({
           <span className="text-[10px] font-medium w-8 text-right shrink-0">
             {(sentenceFontSize * 100).toFixed(0)}%
           </span>
+        </div>
         </div>
       </div>
     </TooltipProvider>
