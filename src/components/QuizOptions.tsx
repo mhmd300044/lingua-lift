@@ -138,7 +138,7 @@ const QuizOptions = ({
         const isShaking = option === shakeOption;
         const pinyin = getPinyin(option);
         
-        let className = "h-auto min-h-14 min-w-[120px] font-chinese transition-all duration-200 flex flex-col items-center justify-center py-2";
+        let className = "h-auto min-h-14 min-w-[120px] font-chinese transition-all duration-200 flex flex-row items-center justify-center gap-2 py-2 px-3";
         
         // Only show correct answer styling when showAnswer is true OR user selected correctly
         if (showAnswer || selectedOption === correctAnswer) {
@@ -168,7 +168,7 @@ const QuizOptions = ({
           >
             <span style={{ fontSize: `${baseFontSize}px` }}>{option}</span>
             {showQuizPinyin && pinyin && (
-              <span className="opacity-70 mt-0.5" style={{ fontSize: `${pinyinSize}px` }}>{pinyin}</span>
+              <span className="opacity-70" style={{ fontSize: `${pinyinSize}px` }}>{pinyin}</span>
             )}
           </Button>
         );
