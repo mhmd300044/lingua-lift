@@ -176,11 +176,12 @@ const FlashcardGame = () => {
   }, [currentIndex, flashcards.length, stop]);
 
   return (
-    <div className="min-h-screen bg-background flex flex-col overflow-auto">
-      {/* Main content - centered */}
-      <div className="flex flex-col py-4 px-4">
-        {/* Image container with overlays */}
-        <div className="relative w-full max-w-2xl mx-auto aspect-[4/3] border-4 border-foreground/10 bg-card animate-fade-in rounded-lg">
+    <div className="h-screen w-screen bg-background flex flex-col overflow-hidden">
+      {/* Main content - fills viewport */}
+      <div className="flex flex-col flex-1 min-h-0 p-2 sm:p-4">
+        {/* Image container with overlays - responsive height */}
+        <div className="relative w-full max-w-2xl mx-auto flex-shrink-0 border-4 border-foreground/10 bg-card animate-fade-in rounded-lg overflow-hidden"
+          style={{ height: 'clamp(120px, 35vh, 400px)' }}>
           <img
             src={currentCard.imageUrl}
             alt={currentCard.englishSentence}
@@ -210,7 +211,7 @@ const FlashcardGame = () => {
         </div>
 
         {/* Progress bar - directly below image */}
-        <div className="w-full max-w-2xl mx-auto mt-2">
+        <div className="w-full max-w-2xl mx-auto mt-2 flex-shrink-0">
           <ProgressBar
             current={currentIndex}
             total={flashcards.length}
@@ -218,22 +219,22 @@ const FlashcardGame = () => {
           />
         </div>
 
-        {/* Content below image */}
-        <div className="flex flex-col items-center gap-4 w-full max-w-2xl mx-auto py-2">
+        {/* Content below image - scrollable if needed */}
+        <div className="flex flex-col items-center gap-2 sm:gap-3 w-full max-w-2xl mx-auto flex-1 min-h-0 overflow-y-auto py-2">
           {/* Sentences with navigation arrows */}
-          <div className="relative w-full flex items-center">
+          <div className="relative w-full flex items-center flex-shrink-0">
             {/* Left arrow - extended clickable area */}
             <button
               onClick={goToPrevious}
               disabled={currentIndex === 0}
-              className={`absolute left-0 top-0 bottom-0 w-16 z-10 flex items-center justify-center transition-all duration-200 rounded-l-lg ${
+              className={`absolute left-0 top-0 bottom-0 w-12 sm:w-16 z-10 flex items-center justify-center transition-all duration-200 rounded-l-lg ${
                 currentIndex === 0 
                   ? "opacity-30 cursor-not-allowed" 
                   : "bg-foreground/5 hover:bg-foreground/15 cursor-pointer group"
               }`}
               aria-label="Previous"
             >
-              <ChevronLeft className={`w-8 h-8 transition-all duration-200 ${
+              <ChevronLeft className={`w-6 h-6 sm:w-8 sm:h-8 transition-all duration-200 ${
                 currentIndex === 0 
                   ? "" 
                   : "opacity-60 group-hover:opacity-100 group-hover:translate-x-[-4px] group-hover:text-primary"
@@ -241,13 +242,13 @@ const FlashcardGame = () => {
             </button>
 
             {/* Content */}
-            <div className="flex flex-col items-center gap-4 w-full px-16">
+            <div className="flex flex-col items-center gap-2 sm:gap-4 w-full px-12 sm:px-16">
               {/* English sentence */}
               <EnglishSentence flashcard={currentCard} showAnswer={showAnswer} showColorsEarly={showColorsEarly} fontSize={sentenceFontSize} />
 
               {/* Timer or Quiz options */}
               {!quizMode && (
-                <div className="h-32 flex items-center justify-center">
+                <div className="h-20 sm:h-28 flex items-center justify-center">
                   <CountdownTimer
                     key={timerKey}
                     seconds={timerDuration}
@@ -278,14 +279,14 @@ const FlashcardGame = () => {
             <button
               onClick={goToNext}
               disabled={currentIndex === flashcards.length - 1}
-              className={`absolute right-0 top-0 bottom-0 w-16 z-10 flex items-center justify-center transition-all duration-200 rounded-r-lg ${
+              className={`absolute right-0 top-0 bottom-0 w-12 sm:w-16 z-10 flex items-center justify-center transition-all duration-200 rounded-r-lg ${
                 currentIndex === flashcards.length - 1 
                   ? "opacity-30 cursor-not-allowed" 
                   : "bg-foreground/5 hover:bg-foreground/15 cursor-pointer group"
               }`}
               aria-label="Next"
             >
-              <ChevronRight className={`w-8 h-8 transition-all duration-200 ${
+              <ChevronRight className={`w-6 h-6 sm:w-8 sm:h-8 transition-all duration-200 ${
                 currentIndex === flashcards.length - 1 
                   ? "" 
                   : "opacity-60 group-hover:opacity-100 group-hover:translate-x-[4px] group-hover:text-primary"
@@ -301,7 +302,6 @@ const FlashcardGame = () => {
             onSpeak={handleSpeak}
             onStop={stop}
           />
-
 
           {/* Excel upload */}
           <ExcelUpload
