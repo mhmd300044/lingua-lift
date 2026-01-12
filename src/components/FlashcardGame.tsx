@@ -140,25 +140,19 @@ const FlashcardGame = () => {
         resetToDefaults={resetToDefaults}
       />
 
-      {/* Main content - starts right after collapsed sidebar, scrollable */}
+      {/* Main content - fixed position relative to collapsed sidebar */}
       <div className="flex flex-col ml-[60px] py-4">
-        {/* Image container with overlapping controls */}
-        <div className="relative w-full max-w-2xl mx-auto aspect-[4/3] overflow-hidden border-4 border-foreground/10 bg-card animate-fade-in rounded-lg">
-          <img
-            src={currentCard.imageUrl}
-            alt={currentCard.englishSentence}
-            className="w-full h-full object-cover"
-          />
-          
-          {/* Sentence counter - overlapping top left */}
-          <div className="absolute top-2 left-2 bg-black/60 backdrop-blur-sm text-white px-2 py-1 rounded text-sm font-medium">
+        {/* Controls above image */}
+        <div className="w-full max-w-2xl mx-auto flex items-center justify-between px-1 py-2">
+          {/* Left: Sentence counter */}
+          <span className="text-sm font-medium text-muted-foreground">
             {currentIndex + 1} / {flashcards.length}
-          </div>
+          </span>
           
-          {/* Quiz mode toggle - overlapping top right */}
-          <div className="absolute top-2 right-2 flex items-center gap-2 bg-black/60 backdrop-blur-sm px-2 py-1 rounded">
-            <Lightbulb className="w-4 h-4 text-white" />
-            <Label htmlFor="quiz-mode" className="text-sm font-medium text-white">
+          {/* Right: Quiz mode toggle */}
+          <div className="flex items-center gap-2 bg-card/80 backdrop-blur-sm px-3 py-1.5 rounded-lg border">
+            <Lightbulb className="w-4 h-4 text-muted-foreground" />
+            <Label htmlFor="quiz-mode" className="text-sm font-medium">
               Quiz
             </Label>
             <Switch
@@ -173,6 +167,15 @@ const FlashcardGame = () => {
               }}
             />
           </div>
+        </div>
+
+        {/* Image container */}
+        <div className="relative w-full max-w-2xl mx-auto aspect-[4/3] overflow-hidden border-4 border-foreground/10 bg-card animate-fade-in rounded-lg">
+          <img
+            src={currentCard.imageUrl}
+            alt={currentCard.englishSentence}
+            className="w-full h-full object-cover"
+          />
         </div>
 
         {/* Repetition count - below image on left */}
