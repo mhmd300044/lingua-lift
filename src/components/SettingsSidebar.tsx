@@ -11,6 +11,7 @@ import {
   RotateCcw,
   Languages,
   Settings,
+  Lightbulb,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -35,6 +36,8 @@ interface SettingsSidebarProps {
     value: GameSettingsState[K]
   ) => void;
   resetToDefaults: () => void;
+  quizMode: boolean;
+  onQuizModeChange: (checked: boolean) => void;
 }
 
 // Three sidebar states: dot (minimal) → collapsed (icons) → expanded (full)
@@ -44,6 +47,8 @@ const SettingsSidebar = ({
   settings,
   updateSetting,
   resetToDefaults,
+  quizMode,
+  onQuizModeChange,
 }: SettingsSidebarProps) => {
   // Default to collapsed state
   const [sidebarState, setSidebarState] = useState<SidebarState>('collapsed');
@@ -150,23 +155,21 @@ const SettingsSidebar = ({
   if (sidebarState === 'dot') {
     return (
       <TooltipProvider delayDuration={100}>
-        <div className="fixed top-4 left-4 z-50">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="outline"
-                size="sm"
-                className="w-10 h-10 rounded-full p-0 bg-card/95 backdrop-blur-sm border shadow-lg hover:bg-muted"
-                onClick={cycleSidebarState}
-              >
-                <Settings className="w-5 h-5 text-muted-foreground" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="right">
-              <p>Open Settings</p>
-            </TooltipContent>
-          </Tooltip>
-        </div>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-10 h-10 rounded-full p-0 bg-card/95 backdrop-blur-sm border shadow-lg hover:bg-muted"
+              onClick={cycleSidebarState}
+            >
+              <Settings className="w-5 h-5 text-muted-foreground" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="right">
+            <p>Open Settings</p>
+          </TooltipContent>
+        </Tooltip>
       </TooltipProvider>
     );
   }
@@ -175,7 +178,7 @@ const SettingsSidebar = ({
   if (sidebarState === 'collapsed') {
     return (
       <TooltipProvider delayDuration={100}>
-        <div className="fixed top-4 left-4 flex flex-col gap-[6px] z-50 bg-card/95 backdrop-blur-sm p-3 rounded-lg border shadow-lg">
+        <div className="flex flex-col gap-[6px] bg-card/95 backdrop-blur-sm p-3 rounded-lg border shadow-lg">
           {/* Row 1: Toggle button */}
           <div className="flex items-center h-8">
             <Tooltip>
@@ -245,7 +248,15 @@ const SettingsSidebar = ({
             isActive={autoAdvance}
           />
 
-          {/* Row 6: Colors toggle */}
+          {/* Row 6: Quiz Mode toggle */}
+          <IconButton
+            icon={<Lightbulb className="w-4 h-4" />}
+            tooltip="Quiz Mode"
+            onClick={() => onQuizModeChange(!quizMode)}
+            isActive={quizMode}
+          />
+
+          {/* Row 7: Colors toggle */}
           <IconButton
             icon={<Palette className="w-4 h-4" />}
             tooltip="Show Colors Before Answer"
@@ -312,7 +323,7 @@ const SettingsSidebar = ({
   // Expanded state - full sidebar with labels
   return (
     <TooltipProvider delayDuration={100}>
-      <div className="fixed top-4 left-4 flex flex-col gap-[6px] z-50 bg-card/95 backdrop-blur-sm p-3 rounded-lg border shadow-lg w-[280px]">
+      <div className="flex flex-col gap-[6px] bg-card/95 backdrop-blur-sm p-3 rounded-lg border shadow-lg w-[280px]">
         {/* Row 1: Header with collapse button */}
         <div className="flex items-center gap-2 h-8">
           <Tooltip>
@@ -409,6 +420,16 @@ const SettingsSidebar = ({
           iconOff={<Palette className="w-4 h-4" />}
           label={showColorsEarly ? "Colors: Early" : "Colors: After"}
           tooltip="Show color hints before or after revealing the answer"
+        />
+
+        {/* Quiz Mode toggle */}
+        <ToggleButton
+          isOn={quizMode}
+          onToggle={() => onQuizModeChange(!quizMode)}
+          iconOn={<Lightbulb className="w-4 h-4" />}
+          iconOff={<Lightbulb className="w-4 h-4" />}
+          label={quizMode ? "Quiz: ON" : "Quiz: OFF"}
+          tooltip="Enable quiz mode with multiple choice options"
         />
 
         {/* Row 7: Quiz font size slider */}

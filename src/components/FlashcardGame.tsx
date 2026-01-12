@@ -1,8 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from "react";
-import { ChevronLeft, ChevronRight, Lightbulb } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
 import { flashcards } from "@/data/flashcards";
 import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
 import { useSettings } from "@/hooks/useSettings";
@@ -131,51 +129,41 @@ const FlashcardGame = () => {
     }
   }, [currentIndex, quizMode, showAnswer]);
 
+  const handleQuizModeChange = useCallback((checked: boolean) => {
+    setQuizMode(checked);
+    setShowAnswer(false);
+    setIsTimerRunning(false);
+    hasStarted.current = false;
+    stop();
+  }, [stop]);
+
   return (
     <div className="min-h-screen bg-background flex flex-col overflow-auto">
-      {/* Settings sidebar - overlays content when expanded */}
-      <SettingsSidebar
-        settings={settings}
-        updateSetting={updateSetting}
-        resetToDefaults={resetToDefaults}
-      />
-
-      {/* Main content - no margin, sidebar overlays when visible */}
+      {/* Main content - centered */}
       <div className="flex flex-col py-4 px-4">
-        {/* Controls above image */}
-        <div className="w-full max-w-2xl mx-auto flex items-center justify-between px-1 py-2">
-          {/* Left: Sentence counter */}
-          <span className="text-sm font-medium text-muted-foreground">
-            {currentIndex + 1} / {flashcards.length}
-          </span>
-          
-          {/* Right: Quiz mode toggle */}
-          <div className="flex items-center gap-2 bg-card/80 backdrop-blur-sm px-3 py-1.5 rounded-lg border">
-            <Lightbulb className="w-4 h-4 text-muted-foreground" />
-            <Label htmlFor="quiz-mode" className="text-sm font-medium">
-              Quiz
-            </Label>
-            <Switch
-              id="quiz-mode"
-              checked={quizMode}
-              onCheckedChange={(checked) => {
-                setQuizMode(checked);
-                setShowAnswer(false);
-                setIsTimerRunning(false);
-                hasStarted.current = false;
-                stop();
-              }}
-            />
-          </div>
-        </div>
-
-        {/* Image container */}
+        {/* Image container with overlays */}
         <div className="relative w-full max-w-2xl mx-auto aspect-[4/3] overflow-hidden border-4 border-foreground/10 bg-card animate-fade-in rounded-lg">
           <img
             src={currentCard.imageUrl}
             alt={currentCard.englishSentence}
             className="w-full h-full object-cover"
           />
+          
+          {/* Settings sidebar - positioned at upper left corner of image */}
+          <div className="absolute top-2 left-2 z-50">
+            <SettingsSidebar
+              settings={settings}
+              updateSetting={updateSetting}
+              resetToDefaults={resetToDefaults}
+              quizMode={quizMode}
+              onQuizModeChange={handleQuizModeChange}
+            />
+          </div>
+          
+          {/* Page navigation - lower right corner of image */}
+          <div className="absolute bottom-2 right-2 bg-card/80 backdrop-blur-sm px-2 py-1 rounded text-sm font-medium text-foreground">
+            {currentIndex + 1} / {flashcards.length}
+          </div>
         </div>
 
         {/* Repetition count - below image on left */}
