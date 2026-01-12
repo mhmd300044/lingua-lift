@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { flashcards } from "@/data/flashcards";
+import { flashcards as defaultFlashcards, Flashcard } from "@/data/flashcards";
 import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
 import { useSettings } from "@/hooks/useSettings";
 import CountdownTimer from "./CountdownTimer";
@@ -10,6 +10,8 @@ import EnglishSentence from "./EnglishSentence";
 import QuizOptions from "./QuizOptions";
 import VoiceControls from "./VoiceControls";
 import SettingsSidebar from "./SettingsSidebar";
+import ProgressBar from "./ProgressBar";
+import ExcelUpload from "./ExcelUpload";
 
 const FlashcardGame = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -17,8 +19,12 @@ const FlashcardGame = () => {
   const [showAnswer, setShowAnswer] = useState(false);
   const [quizMode, setQuizMode] = useState(false);
   const [timerKey, setTimerKey] = useState(0);
+  const [customFlashcards, setCustomFlashcards] = useState<Flashcard[] | null>(null);
   const hasStarted = useRef(false);
   const hasEverStarted = useRef(false); // Track if user has ever manually started
+
+  // Use custom flashcards if uploaded, otherwise default
+  const flashcards = customFlashcards || defaultFlashcards;
 
   const { settings, updateSetting, resetToDefaults } = useSettings();
   const {
@@ -139,6 +145,36 @@ const FlashcardGame = () => {
     stop();
   }, [stop]);
 
+  const handleExcelUpload = useCallback((newFlashcards: Flashcard[]) => {
+    setCustomFlashcards(newFlashcards);
+    setCurrentIndex(0);
+    setShowAnswer(false);
+    setIsTimerRunning(false);
+    hasStarted.current = false;
+    hasEverStarted.current = false;
+    stop();
+  }, [stop]);
+
+  const handleClearCustomData = useCallback(() => {
+    setCustomFlashcards(null);
+    setCurrentIndex(0);
+    setShowAnswer(false);
+    setIsTimerRunning(false);
+    hasStarted.current = false;
+    hasEverStarted.current = false;
+    stop();
+  }, [stop]);
+
+  const handleProgressNavigate = useCallback((index: number) => {
+    if (index !== currentIndex && index >= 0 && index < flashcards.length) {
+      stop();
+      setCurrentIndex(index);
+      setShowAnswer(false);
+      setIsTimerRunning(false);
+      hasStarted.current = false;
+    }
+  }, [currentIndex, flashcards.length, stop]);
+
   return (
     <div className="min-h-screen bg-background flex flex-col overflow-auto">
       {/* Main content - centered */}
@@ -255,6 +291,20 @@ const FlashcardGame = () => {
             isSpeaking={isSpeaking}
             onSpeak={handleSpeak}
             onStop={stop}
+          />
+
+          {/* Progress bar */}
+          <ProgressBar
+            current={currentIndex}
+            total={flashcards.length}
+            onNavigate={handleProgressNavigate}
+          />
+
+          {/* Excel upload */}
+          <ExcelUpload
+            onUpload={handleExcelUpload}
+            hasCustomData={customFlashcards !== null}
+            onClear={handleClearCustomData}
           />
         </div>
       </div>
