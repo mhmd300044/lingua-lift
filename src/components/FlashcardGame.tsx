@@ -209,9 +209,6 @@ const FlashcardGame = () => {
           </div>
         )}
 
-        {/* Chinese sentence */}
-        <ChineseSentence flashcard={currentCard} showAnswer={showAnswer} showPinyin={showPinyin} showColorsEarly={showColorsEarly} fontSize={sentenceFontSize} />
-
         {quizMode && (
           <QuizOptions
             flashcard={currentCard}
@@ -222,6 +219,9 @@ const FlashcardGame = () => {
             quizFontSize={quizFontSize}
           />
         )}
+
+        {/* Chinese sentence */}
+        <ChineseSentence flashcard={currentCard} showAnswer={showAnswer} showPinyin={showPinyin} showColorsEarly={showColorsEarly} fontSize={sentenceFontSize} />
 
         {/* Voice controls - always visible */}
         <VoiceControls
