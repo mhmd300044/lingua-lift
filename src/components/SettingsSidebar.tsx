@@ -276,7 +276,11 @@ const SettingsSidebar = ({
                 <Button
                   variant="outline"
                   size="sm"
-                  className="w-9 h-8 p-0 justify-center bg-card/80 text-muted-foreground hover:bg-muted"
+                  className={`w-9 h-8 p-0 justify-center transition-all ${
+                    quizFontSize !== 1.3
+                      ? "bg-primary text-primary-foreground border-primary hover:bg-primary/90"
+                      : "bg-card/80 text-muted-foreground hover:bg-muted"
+                  }`}
                 >
                   <Type className="w-4 h-4" />
                 </Button>
@@ -302,7 +306,11 @@ const SettingsSidebar = ({
                 <Button
                   variant="outline"
                   size="sm"
-                  className="w-9 h-8 p-0 justify-center bg-card/80 text-muted-foreground hover:bg-muted"
+                  className={`w-9 h-8 p-0 justify-center transition-all ${
+                    sentenceFontSize !== 1.1
+                      ? "bg-primary text-primary-foreground border-primary hover:bg-primary/90"
+                      : "bg-card/80 text-muted-foreground hover:bg-muted"
+                  }`}
                 >
                   <Type className="w-3.5 h-3.5" />
                 </Button>

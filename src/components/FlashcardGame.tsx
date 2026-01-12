@@ -175,35 +175,69 @@ const FlashcardGame = () => {
 
         {/* Content below image */}
         <div className="flex flex-col items-center gap-4 w-full max-w-2xl mx-auto py-2">
-          {/* English sentence */}
-          <EnglishSentence flashcard={currentCard} showAnswer={showAnswer} showColorsEarly={showColorsEarly} fontSize={sentenceFontSize} />
+          {/* Sentences with navigation arrows */}
+          <div className="relative w-full flex items-center">
+            {/* Left arrow */}
+            <button
+              onClick={goToPrevious}
+              disabled={currentIndex === 0}
+              className={`absolute left-0 p-2 z-10 transition-all duration-200 ${
+                currentIndex === 0 
+                  ? "opacity-30 cursor-not-allowed" 
+                  : "opacity-60 hover:opacity-100 hover:translate-x-[-4px] hover:text-primary cursor-pointer"
+              }`}
+              aria-label="Previous"
+            >
+              <ChevronLeft className="w-8 h-8" />
+            </button>
 
-          {/* Timer or Quiz options */}
-          {!quizMode && (
-            <div className="h-32 flex items-center justify-center">
-              <CountdownTimer
-                key={timerKey}
-                seconds={timerDuration}
-                isRunning={isTimerRunning}
-                onComplete={handleTimerComplete}
-                onToggle={toggleTimer}
-              />
+            {/* Content */}
+            <div className="flex flex-col items-center gap-4 w-full px-12">
+              {/* English sentence */}
+              <EnglishSentence flashcard={currentCard} showAnswer={showAnswer} showColorsEarly={showColorsEarly} fontSize={sentenceFontSize} />
+
+              {/* Timer or Quiz options */}
+              {!quizMode && (
+                <div className="h-32 flex items-center justify-center">
+                  <CountdownTimer
+                    key={timerKey}
+                    seconds={timerDuration}
+                    isRunning={isTimerRunning}
+                    onComplete={handleTimerComplete}
+                    onToggle={toggleTimer}
+                  />
+                </div>
+              )}
+
+              {quizMode && (
+                <QuizOptions
+                  flashcard={currentCard}
+                  onCorrectAnswer={handleQuizCorrect}
+                  onWrongAnswer={handleQuizWrong}
+                  showAnswer={showAnswer}
+                  showQuizPinyin={showQuizPinyin}
+                  quizFontSize={quizFontSize}
+                />
+              )}
+
+              {/* Chinese sentence */}
+              <ChineseSentence flashcard={currentCard} showAnswer={showAnswer} showPinyin={showPinyin} showColorsEarly={showColorsEarly} fontSize={sentenceFontSize} />
             </div>
-          )}
 
-          {quizMode && (
-            <QuizOptions
-              flashcard={currentCard}
-              onCorrectAnswer={handleQuizCorrect}
-              onWrongAnswer={handleQuizWrong}
-              showAnswer={showAnswer}
-              showQuizPinyin={showQuizPinyin}
-              quizFontSize={quizFontSize}
-            />
-          )}
-
-          {/* Chinese sentence */}
-          <ChineseSentence flashcard={currentCard} showAnswer={showAnswer} showPinyin={showPinyin} showColorsEarly={showColorsEarly} fontSize={sentenceFontSize} />
+            {/* Right arrow */}
+            <button
+              onClick={goToNext}
+              disabled={currentIndex === flashcards.length - 1}
+              className={`absolute right-0 p-2 z-10 transition-all duration-200 ${
+                currentIndex === flashcards.length - 1 
+                  ? "opacity-30 cursor-not-allowed" 
+                  : "opacity-60 hover:opacity-100 hover:translate-x-[4px] hover:text-primary cursor-pointer"
+              }`}
+              aria-label="Next"
+            >
+              <ChevronRight className="w-8 h-8" />
+            </button>
+          </div>
 
           {/* Voice controls - always visible */}
           <VoiceControls
@@ -213,30 +247,6 @@ const FlashcardGame = () => {
             onSpeak={handleSpeak}
             onStop={stop}
           />
-
-          {/* Navigation */}
-          <div className="flex items-center gap-4 mt-4 pb-4">
-            <Button
-              variant="outline"
-              size="lg"
-              onClick={goToPrevious}
-              disabled={currentIndex === 0}
-              className="gap-2"
-            >
-              <ChevronLeft className="w-5 h-5" />
-              Previous
-            </Button>
-            <Button
-              variant="outline"
-              size="lg"
-              onClick={goToNext}
-              disabled={currentIndex === flashcards.length - 1}
-              className="gap-2"
-            >
-              Next
-              <ChevronRight className="w-5 h-5" />
-            </Button>
-          </div>
         </div>
       </div>
     </div>

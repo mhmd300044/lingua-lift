@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from "react";
-import { Flashcard } from "@/data/flashcards";
+import { Flashcard, wordColors } from "@/data/flashcards";
 import { Button } from "@/components/ui/button";
 
 // Pinyin data for common distractors
@@ -76,6 +76,18 @@ const QuizOptions = ({
   
   const correctAnswer = flashcard.chineseCharacters[flashcard.missingWordIndex];
   
+  // Get the answer color from wordMappings
+  const answerColor = useMemo(() => {
+    const answerMapping = flashcard.wordMappings.find(
+      m => m.chinese === correctAnswer
+    );
+    if (answerMapping) {
+      const mappingIndex = flashcard.wordMappings.indexOf(answerMapping);
+      return wordColors[mappingIndex % wordColors.length];
+    }
+    return wordColors[wordColors.length - 1]; // Default to last color (pink/red)
+  }, [flashcard, correctAnswer]);
+  
   // Shuffle options only once per flashcard using useMemo with flashcard.id as dependency
   const shuffledOptions = useMemo(() => {
     const allOptions = [correctAnswer, ...flashcard.distractors];
@@ -140,10 +152,18 @@ const QuizOptions = ({
         
         let className = "h-auto min-h-14 min-w-[120px] font-chinese transition-all duration-200 flex flex-row items-center justify-center gap-2 py-2 px-3";
         
+        // Custom style for correct answer with word mapping color
+        let customStyle: React.CSSProperties = {};
+        
         // Only show correct answer styling when showAnswer is true OR user selected correctly
         if (showAnswer || selectedOption === correctAnswer) {
           if (isCorrect) {
-            className += " bg-green-500 text-primary-foreground border-green-500 hover:bg-green-500 scale-105";
+            customStyle = { 
+              backgroundColor: answerColor, 
+              borderColor: answerColor,
+              color: 'white'
+            };
+            className += " scale-105";
           } else if (wasSelectedWrong) {
             className += " bg-destructive/50 text-destructive-foreground border-destructive/50 opacity-60";
           }
@@ -163,6 +183,7 @@ const QuizOptions = ({
             key={`${flashcard.id}-${index}`}
             variant="outline"
             className={className}
+            style={customStyle}
             onClick={() => handleOptionClick(option)}
             disabled={showAnswer || selectedOption === correctAnswer || wasSelectedWrong}
           >
