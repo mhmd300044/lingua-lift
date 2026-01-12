@@ -18,6 +18,7 @@ const FlashcardGame = () => {
   const [quizMode, setQuizMode] = useState(false);
   const [timerKey, setTimerKey] = useState(0);
   const hasStarted = useRef(false);
+  const hasEverStarted = useRef(false); // Track if user has ever manually started
 
   const { settings, updateSetting, resetToDefaults } = useSettings();
   const {
@@ -59,6 +60,7 @@ const FlashcardGame = () => {
     setIsTimerRunning(true);
     setTimerKey((prev) => prev + 1);
     hasStarted.current = true;
+    hasEverStarted.current = true; // Mark that user has started at least once
   }, []);
 
   const toggleTimer = useCallback(() => {
@@ -112,9 +114,9 @@ const FlashcardGame = () => {
     }
   }, [currentIndex, stop]);
 
-  // Auto-start timer when not in quiz mode
+  // Auto-start timer when not in quiz mode (only after user has started once)
   useEffect(() => {
-    if (!quizMode && !hasStarted.current && !showAnswer) {
+    if (!quizMode && !hasStarted.current && !showAnswer && hasEverStarted.current) {
       const timeout = setTimeout(() => {
         startRound();
       }, 500);
