@@ -91,7 +91,45 @@ const SettingsSidebar = ({
     </Tooltip>
   );
 
-  // Compact icon shortcuts for collapsed state
+  // Icon-only button for collapsed state
+  const IconButton = ({
+    icon,
+    tooltip,
+    onClick,
+    isActive,
+  }: {
+    icon: React.ReactNode;
+    tooltip: string;
+    onClick?: () => void;
+    isActive?: boolean;
+  }) => (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          variant="outline"
+          size="sm"
+          className={`w-9 h-9 p-0 justify-center transition-all ${
+            isActive
+              ? "bg-primary text-primary-foreground border-primary hover:bg-primary/90"
+              : "bg-card/80 text-muted-foreground hover:bg-muted"
+          }`}
+          onClick={onClick}
+        >
+          {icon}
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent side="right">
+        <p>{tooltip}</p>
+        {isActive !== undefined && (
+          <p className="text-xs text-muted-foreground">
+            {isActive ? "Currently: ON" : "Currently: OFF"}
+          </p>
+        )}
+      </TooltipContent>
+    </Tooltip>
+  );
+
+  // Compact icon shortcuts for collapsed state - same height as expanded
   if (isCollapsed) {
     return (
       <TooltipProvider delayDuration={100}>
@@ -102,7 +140,7 @@ const SettingsSidebar = ({
               <Button
                 variant="ghost"
                 size="sm"
-                className="w-9 h-9 p-0 mb-1"
+                className="w-9 h-9 p-0"
                 onClick={() => setIsCollapsed(false)}
               >
                 <ChevronRight className="w-4 h-4" />
@@ -113,38 +151,46 @@ const SettingsSidebar = ({
             </TooltipContent>
           </Tooltip>
 
-          {/* Compact icon shortcuts in single column */}
-          <ToggleButton
-            isOn={showPinyin}
-            onToggle={() => updateSetting("showPinyin", !showPinyin)}
-            iconOn={<Eye className="w-4 h-4" />}
-            iconOff={<EyeOff className="w-4 h-4" />}
-            label=""
+          {/* Timer - icon only */}
+          <IconButton
+            icon={<Timer className="w-4 h-4" />}
+            tooltip={`Timer: ${timerDuration}s`}
+          />
+
+          {/* Toggle buttons - all in single column */}
+          <IconButton
+            icon={showPinyin ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
             tooltip="Show Pinyin in Sentence"
+            onClick={() => updateSetting("showPinyin", !showPinyin)}
+            isActive={showPinyin}
           />
-          <ToggleButton
-            isOn={showQuizPinyin}
-            onToggle={() => updateSetting("showQuizPinyin", !showQuizPinyin)}
-            iconOn={<Languages className="w-4 h-4" />}
-            iconOff={<Languages className="w-4 h-4" />}
-            label=""
+          <IconButton
+            icon={<Languages className="w-4 h-4" />}
             tooltip="Show Pinyin in Quiz Options"
+            onClick={() => updateSetting("showQuizPinyin", !showQuizPinyin)}
+            isActive={showQuizPinyin}
           />
-          <ToggleButton
-            isOn={autoAdvance}
-            onToggle={() => updateSetting("autoAdvance", !autoAdvance)}
-            iconOn={<SkipForward className="w-4 h-4" />}
-            iconOff={<SkipForward className="w-4 h-4" />}
-            label=""
+          <IconButton
+            icon={<SkipForward className="w-4 h-4" />}
             tooltip="Auto-Advance to Next Card"
+            onClick={() => updateSetting("autoAdvance", !autoAdvance)}
+            isActive={autoAdvance}
           />
-          <ToggleButton
-            isOn={showColorsEarly}
-            onToggle={() => updateSetting("showColorsEarly", !showColorsEarly)}
-            iconOn={<Palette className="w-4 h-4" />}
-            iconOff={<Palette className="w-4 h-4" />}
-            label=""
+          <IconButton
+            icon={<Palette className="w-4 h-4" />}
             tooltip="Show Colors Before Answer"
+            onClick={() => updateSetting("showColorsEarly", !showColorsEarly)}
+            isActive={showColorsEarly}
+          />
+
+          {/* Font size icons */}
+          <IconButton
+            icon={<Type className="w-4 h-4" />}
+            tooltip={`Quiz Font: ${(quizFontSize * 100).toFixed(0)}%`}
+          />
+          <IconButton
+            icon={<Type className="w-4 h-4" />}
+            tooltip={`Text Font: ${(sentenceFontSize * 100).toFixed(0)}%`}
           />
         </div>
       </TooltipProvider>
