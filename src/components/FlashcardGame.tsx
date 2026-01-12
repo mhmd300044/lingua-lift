@@ -132,54 +132,45 @@ const FlashcardGame = () => {
   }, [currentIndex, quizMode, showAnswer]);
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
-      {/* Header with quiz mode toggle */}
-      <div className="fixed top-4 right-4 flex items-center gap-2 bg-card px-4 py-2 rounded-lg shadow-sm border">
-        <Lightbulb className="w-4 h-4 text-muted-foreground" />
-        <Label htmlFor="quiz-mode" className="text-sm font-medium">
-          Quiz Mode
-        </Label>
-        <Switch
-          id="quiz-mode"
-          checked={quizMode}
-          onCheckedChange={(checked) => {
-            setQuizMode(checked);
-            setShowAnswer(false);
-            setIsTimerRunning(false);
-            hasStarted.current = false;
-            stop();
-          }}
-        />
-      </div>
-
-      {/* Settings sidebar */}
+    <div className="min-h-screen bg-background flex flex-col items-center justify-center">
+      {/* Settings sidebar - overlays content when expanded */}
       <SettingsSidebar
         settings={settings}
         updateSetting={updateSetting}
         resetToDefaults={resetToDefaults}
       />
 
-      {/* Progress indicator */}
-      <div className="fixed top-20 left-4 flex items-center gap-2">
-        <span className="text-sm font-medium text-muted-foreground">
-          {currentIndex + 1} / {flashcards.length}
-        </span>
-        <div className="flex gap-1">
-          {flashcards.map((_, index) => (
-            <div
-              key={index}
-              className={`w-2 h-2 rounded-full transition-colors ${
-                index === currentIndex ? "bg-primary" : "bg-muted"
-              }`}
+      {/* Main content - full width */}
+      <div className="flex flex-col items-center w-full max-w-md">
+        {/* Controls above image */}
+        <div className="w-full flex items-center justify-between px-2 py-2">
+          {/* Left: Sentence counter */}
+          <span className="text-sm font-medium text-muted-foreground">
+            {currentIndex + 1} / {flashcards.length}
+          </span>
+          
+          {/* Right: Quiz mode toggle */}
+          <div className="flex items-center gap-2 bg-card/80 backdrop-blur-sm px-3 py-1.5 rounded-lg border">
+            <Lightbulb className="w-4 h-4 text-muted-foreground" />
+            <Label htmlFor="quiz-mode" className="text-sm font-medium">
+              Quiz
+            </Label>
+            <Switch
+              id="quiz-mode"
+              checked={quizMode}
+              onCheckedChange={(checked) => {
+                setQuizMode(checked);
+                setShowAnswer(false);
+                setIsTimerRunning(false);
+                hasStarted.current = false;
+                stop();
+              }}
             />
-          ))}
+          </div>
         </div>
-      </div>
 
-      {/* Main content */}
-      <div className="flex flex-col items-center gap-6 w-full max-w-md">
-        {/* Image */}
-        <div className="relative w-full aspect-[4/3] rounded-xl overflow-hidden border-4 border-foreground/10 shadow-lg bg-card animate-fade-in">
+        {/* Image - full width */}
+        <div className="relative w-full aspect-[4/3] overflow-hidden border-y-4 border-foreground/10 bg-card animate-fade-in">
           <img
             src={currentCard.imageUrl}
             alt={currentCard.englishSentence}
@@ -187,67 +178,77 @@ const FlashcardGame = () => {
           />
         </div>
 
-        {/* English sentence */}
-        <EnglishSentence flashcard={currentCard} showAnswer={showAnswer} showColorsEarly={showColorsEarly} fontSize={sentenceFontSize} />
+        {/* Repetition count - below image on left */}
+        <div className="w-full flex items-center px-2 py-1">
+          <span className="text-xs text-muted-foreground">
+            Repeat: {repeatCount}x
+          </span>
+        </div>
 
-        {/* Timer or Quiz options */}
-        {!quizMode && (
-          <div className="h-32 flex items-center justify-center">
-            <CountdownTimer
-              key={timerKey}
-              seconds={timerDuration}
-              isRunning={isTimerRunning}
-              onComplete={handleTimerComplete}
-              onToggle={toggleTimer}
+        {/* Content below image */}
+        <div className="flex flex-col items-center gap-4 w-full px-2 py-2">
+          {/* English sentence */}
+          <EnglishSentence flashcard={currentCard} showAnswer={showAnswer} showColorsEarly={showColorsEarly} fontSize={sentenceFontSize} />
+
+          {/* Timer or Quiz options */}
+          {!quizMode && (
+            <div className="h-32 flex items-center justify-center">
+              <CountdownTimer
+                key={timerKey}
+                seconds={timerDuration}
+                isRunning={isTimerRunning}
+                onComplete={handleTimerComplete}
+                onToggle={toggleTimer}
+              />
+            </div>
+          )}
+
+          {quizMode && (
+            <QuizOptions
+              flashcard={currentCard}
+              onCorrectAnswer={handleQuizCorrect}
+              onWrongAnswer={handleQuizWrong}
+              showAnswer={showAnswer}
+              showQuizPinyin={showQuizPinyin}
+              quizFontSize={quizFontSize}
             />
-          </div>
-        )}
+          )}
 
-        {quizMode && (
-          <QuizOptions
-            flashcard={currentCard}
-            onCorrectAnswer={handleQuizCorrect}
-            onWrongAnswer={handleQuizWrong}
-            showAnswer={showAnswer}
-            showQuizPinyin={showQuizPinyin}
-            quizFontSize={quizFontSize}
+          {/* Chinese sentence */}
+          <ChineseSentence flashcard={currentCard} showAnswer={showAnswer} showPinyin={showPinyin} showColorsEarly={showColorsEarly} fontSize={sentenceFontSize} />
+
+          {/* Voice controls - always visible */}
+          <VoiceControls
+            repeatCount={repeatCount}
+            setRepeatCount={setRepeatCount}
+            isSpeaking={isSpeaking}
+            onSpeak={handleSpeak}
+            onStop={stop}
           />
-        )}
 
-        {/* Chinese sentence */}
-        <ChineseSentence flashcard={currentCard} showAnswer={showAnswer} showPinyin={showPinyin} showColorsEarly={showColorsEarly} fontSize={sentenceFontSize} />
-
-        {/* Voice controls - always visible */}
-        <VoiceControls
-          repeatCount={repeatCount}
-          setRepeatCount={setRepeatCount}
-          isSpeaking={isSpeaking}
-          onSpeak={handleSpeak}
-          onStop={stop}
-        />
-
-        {/* Navigation */}
-        <div className="flex items-center gap-4 mt-6">
-          <Button
-            variant="outline"
-            size="lg"
-            onClick={goToPrevious}
-            disabled={currentIndex === 0}
-            className="gap-2"
-          >
-            <ChevronLeft className="w-5 h-5" />
-            Previous
-          </Button>
-          <Button
-            variant="outline"
-            size="lg"
-            onClick={goToNext}
-            disabled={currentIndex === flashcards.length - 1}
-            className="gap-2"
-          >
-            Next
-            <ChevronRight className="w-5 h-5" />
-          </Button>
+          {/* Navigation */}
+          <div className="flex items-center gap-4 mt-4">
+            <Button
+              variant="outline"
+              size="lg"
+              onClick={goToPrevious}
+              disabled={currentIndex === 0}
+              className="gap-2"
+            >
+              <ChevronLeft className="w-5 h-5" />
+              Previous
+            </Button>
+            <Button
+              variant="outline"
+              size="lg"
+              onClick={goToNext}
+              disabled={currentIndex === flashcards.length - 1}
+              className="gap-2"
+            >
+              Next
+              <ChevronRight className="w-5 h-5" />
+            </Button>
+          </div>
         </div>
       </div>
     </div>
