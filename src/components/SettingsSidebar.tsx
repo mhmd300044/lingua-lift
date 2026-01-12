@@ -182,21 +182,14 @@ const SettingsSidebar = ({
           {/* Top section */}
           <div className="flex flex-col gap-[6px]">
             {/* Toggle button */}
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="w-9 h-8 p-0"
-                  onClick={cycleSidebarState}
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="right">
-                <p>Expand Settings</p>
-              </TooltipContent>
-            </Tooltip>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="w-9 h-8 p-0"
+              onClick={cycleSidebarState}
+            >
+              <ChevronRight className="w-4 h-4" />
+            </Button>
 
             {/* Timer with popover */}
             <Popover>
