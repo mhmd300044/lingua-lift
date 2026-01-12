@@ -23,8 +23,8 @@ const FlashcardGame = () => {
   const [showQuizPinyin, setShowQuizPinyin] = useState(false);
   const [autoAdvance, setAutoAdvance] = useState(false);
   const [showColorsEarly, setShowColorsEarly] = useState(false);
-  const [quizFontSize, setQuizFontSize] = useState(1);
-  const [sentenceFontSize, setSentenceFontSize] = useState(1);
+  const [quizFontSize, setQuizFontSize] = useState(1.3);
+  const [sentenceFontSize, setSentenceFontSize] = useState(1.1);
   const hasStarted = useRef(false);
 
   const currentCard = flashcards[currentIndex];
