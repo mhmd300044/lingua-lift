@@ -150,10 +150,18 @@ const QuizOptions = ({
         const isShaking = option === shakeOption;
         const pinyin = getPinyin(option);
         
-        let className = "h-auto min-h-14 min-w-[120px] font-chinese transition-all duration-200 flex flex-row items-center justify-center gap-2 py-2 px-3";
+        let className = "h-auto min-h-14 min-w-[120px] font-chinese transition-all duration-200 flex flex-row items-center justify-center gap-2 py-2 px-3 border-2";
         
         // Custom style for correct answer with word mapping color
         let customStyle: React.CSSProperties = {};
+        
+        // Soft pastel backgrounds for default state
+        const optionColors = [
+          "bg-blue-50 border-blue-200 hover:bg-blue-100 hover:border-blue-400",
+          "bg-amber-50 border-amber-200 hover:bg-amber-100 hover:border-amber-400",
+          "bg-emerald-50 border-emerald-200 hover:bg-emerald-100 hover:border-emerald-400",
+          "bg-purple-50 border-purple-200 hover:bg-purple-100 hover:border-purple-400",
+        ];
         
         // Only show correct answer styling when showAnswer is true OR user selected correctly
         if (showAnswer || selectedOption === correctAnswer) {
@@ -166,12 +174,14 @@ const QuizOptions = ({
             className += " scale-105";
           } else if (wasSelectedWrong) {
             className += " bg-destructive/50 text-destructive-foreground border-destructive/50 opacity-60";
+          } else {
+            className += " " + optionColors[index % optionColors.length] + " opacity-60";
           }
         } else if (wasSelectedWrong) {
           // Wrong selection but correct not found yet - dim this option
           className += " bg-destructive/30 border-destructive/30 opacity-50";
         } else {
-          className += " hover:bg-primary hover:text-primary-foreground";
+          className += " " + optionColors[index % optionColors.length];
         }
         
         if (isShaking) {
