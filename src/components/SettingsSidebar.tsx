@@ -10,6 +10,7 @@ import {
   ChevronRight,
   RotateCcw,
   Languages,
+  Settings,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -36,12 +37,25 @@ interface SettingsSidebarProps {
   resetToDefaults: () => void;
 }
 
+// Three sidebar states: dot (minimal) → collapsed (icons) → expanded (full)
+type SidebarState = 'dot' | 'collapsed' | 'expanded';
+
 const SettingsSidebar = ({
   settings,
   updateSetting,
   resetToDefaults,
 }: SettingsSidebarProps) => {
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  // Default to collapsed state
+  const [sidebarState, setSidebarState] = useState<SidebarState>('collapsed');
+
+  // Cycle through states: dot → collapsed → expanded → dot
+  const cycleSidebarState = () => {
+    setSidebarState(prev => {
+      if (prev === 'dot') return 'collapsed';
+      if (prev === 'collapsed') return 'expanded';
+      return 'dot';
+    });
+  };
 
   const {
     timerDuration,
@@ -78,11 +92,11 @@ const SettingsSidebar = ({
             isOn
               ? "bg-primary text-primary-foreground border-primary hover:bg-primary/90"
               : "bg-card/80 text-muted-foreground hover:bg-muted"
-          } ${isCollapsed ? "w-9 p-0 justify-center" : ""}`}
+          }`}
           onClick={onToggle}
         >
           {isOn ? iconOn : iconOff}
-          {!isCollapsed && <span className="text-sm">{label}</span>}
+          <span className="text-sm">{label}</span>
         </Button>
       </TooltipTrigger>
       <TooltipContent side="right">
@@ -132,12 +146,37 @@ const SettingsSidebar = ({
     </Tooltip>
   );
 
-  // Collapsed state - same number of rows as expanded
-  if (isCollapsed) {
+  // Dot state - minimal floating button
+  if (sidebarState === 'dot') {
+    return (
+      <TooltipProvider delayDuration={100}>
+        <div className="fixed top-4 left-4 z-50">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-10 h-10 rounded-full p-0 bg-card/95 backdrop-blur-sm border shadow-lg hover:bg-muted"
+                onClick={cycleSidebarState}
+              >
+                <Settings className="w-5 h-5 text-muted-foreground" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="right">
+              <p>Open Settings</p>
+            </TooltipContent>
+          </Tooltip>
+        </div>
+      </TooltipProvider>
+    );
+  }
+
+  // Collapsed state - icon-only sidebar
+  if (sidebarState === 'collapsed') {
     return (
       <TooltipProvider delayDuration={100}>
         <div className="fixed top-4 left-4 flex flex-col gap-[6px] z-50 bg-card/95 backdrop-blur-sm p-3 rounded-lg border shadow-lg">
-          {/* Row 1: Expand button - same height as expanded header */}
+          {/* Row 1: Toggle button */}
           <div className="flex items-center h-8">
             <Tooltip>
               <TooltipTrigger asChild>
@@ -145,7 +184,7 @@ const SettingsSidebar = ({
                   variant="ghost"
                   size="sm"
                   className="w-9 h-8 p-0 -ml-1"
-                  onClick={() => setIsCollapsed(false)}
+                  onClick={cycleSidebarState}
                 >
                   <ChevronRight className="w-4 h-4" />
                 </Button>
@@ -270,6 +309,7 @@ const SettingsSidebar = ({
     );
   }
 
+  // Expanded state - full sidebar with labels
   return (
     <TooltipProvider delayDuration={100}>
       <div className="fixed top-4 left-4 flex flex-col gap-[6px] z-50 bg-card/95 backdrop-blur-sm p-3 rounded-lg border shadow-lg w-[280px]">
@@ -281,7 +321,7 @@ const SettingsSidebar = ({
                 variant="ghost"
                 size="sm"
                 className="w-9 h-8 p-0 -ml-1"
-                onClick={() => setIsCollapsed(true)}
+                onClick={cycleSidebarState}
               >
                 <ChevronLeft className="w-4 h-4" />
               </Button>

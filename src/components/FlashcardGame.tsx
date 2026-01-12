@@ -140,8 +140,8 @@ const FlashcardGame = () => {
         resetToDefaults={resetToDefaults}
       />
 
-      {/* Main content - fixed position relative to collapsed sidebar */}
-      <div className="flex flex-col ml-[60px] py-4">
+      {/* Main content - no margin, sidebar overlays when visible */}
+      <div className="flex flex-col py-4 px-4">
         {/* Controls above image */}
         <div className="w-full max-w-2xl mx-auto flex items-center justify-between px-1 py-2">
           {/* Left: Sentence counter */}
