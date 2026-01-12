@@ -187,11 +187,11 @@ const FlashcardGame = () => {
       className="h-screen w-screen bg-background flex flex-col overflow-hidden"
       {...swipeHandlers}
     >
-      {/* Main content - fills viewport with asymmetric padding (more top, less bottom) */}
-      <div className="flex flex-col flex-1 min-h-0 pt-2 pb-1 px-2 sm:pt-4 sm:pb-2 sm:px-4">
-        {/* Image container with overlays - responsive height */}
+      {/* Main content - fills viewport with minimal padding */}
+      <div className="flex flex-col flex-1 min-h-0 pt-1 pb-0.5 px-1 sm:pt-2 sm:pb-1 sm:px-2">
+        {/* Image container with overlays - larger responsive height */}
         <div className="relative w-full max-w-2xl mx-auto flex-shrink-0 border-4 border-foreground/10 bg-card animate-fade-in rounded-lg overflow-hidden"
-          style={{ height: 'clamp(120px, 35vh, 400px)' }}>
+          style={{ height: 'clamp(150px, 45vh, 500px)' }}>
           <img
             src={currentCard.imageUrl}
             alt={currentCard.englishSentence}
@@ -224,7 +224,7 @@ const FlashcardGame = () => {
         </div>
 
         {/* Progress bar - directly below image */}
-        <div className="w-full max-w-2xl mx-auto mt-2 flex-shrink-0">
+        <div className="w-full max-w-2xl mx-auto mt-1 flex-shrink-0">
           <ProgressBar
             current={currentIndex}
             total={flashcards.length}
@@ -232,8 +232,8 @@ const FlashcardGame = () => {
           />
         </div>
 
-        {/* Content below image - scrollable if needed */}
-        <div className="flex flex-col items-center gap-2 sm:gap-3 w-full max-w-2xl mx-auto flex-1 min-h-0 overflow-y-auto py-2">
+        {/* Content below image - flex-1 to fill remaining space */}
+        <div className="flex flex-col items-center justify-center gap-1 sm:gap-2 w-full max-w-2xl mx-auto flex-1 min-h-0 overflow-y-auto py-1">
           {/* Sentences with navigation arrows */}
           <div className="relative w-full flex items-center flex-shrink-0">
             {/* Left arrow - extended clickable area */}
