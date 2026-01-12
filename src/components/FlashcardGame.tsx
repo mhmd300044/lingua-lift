@@ -179,22 +179,26 @@ const FlashcardGame = () => {
         <div className="flex flex-col items-center gap-4 w-full max-w-2xl mx-auto py-2">
           {/* Sentences with navigation arrows */}
           <div className="relative w-full flex items-center">
-            {/* Left arrow */}
+            {/* Left arrow - extended clickable area */}
             <button
               onClick={goToPrevious}
               disabled={currentIndex === 0}
-              className={`absolute left-0 p-2 z-10 transition-all duration-200 ${
+              className={`absolute left-0 top-0 bottom-0 w-16 z-10 flex items-center justify-center transition-all duration-200 rounded-l-lg ${
                 currentIndex === 0 
                   ? "opacity-30 cursor-not-allowed" 
-                  : "opacity-60 hover:opacity-100 hover:translate-x-[-4px] hover:text-primary cursor-pointer"
+                  : "bg-foreground/5 hover:bg-foreground/15 cursor-pointer group"
               }`}
               aria-label="Previous"
             >
-              <ChevronLeft className="w-8 h-8" />
+              <ChevronLeft className={`w-8 h-8 transition-all duration-200 ${
+                currentIndex === 0 
+                  ? "" 
+                  : "opacity-60 group-hover:opacity-100 group-hover:translate-x-[-4px] group-hover:text-primary"
+              }`} />
             </button>
 
             {/* Content */}
-            <div className="flex flex-col items-center gap-4 w-full px-12">
+            <div className="flex flex-col items-center gap-4 w-full px-16">
               {/* English sentence */}
               <EnglishSentence flashcard={currentCard} showAnswer={showAnswer} showColorsEarly={showColorsEarly} fontSize={sentenceFontSize} />
 
@@ -227,18 +231,22 @@ const FlashcardGame = () => {
               <ChineseSentence flashcard={currentCard} showAnswer={showAnswer} showPinyin={showPinyin} showColorsEarly={showColorsEarly} fontSize={sentenceFontSize} />
             </div>
 
-            {/* Right arrow */}
+            {/* Right arrow - extended clickable area */}
             <button
               onClick={goToNext}
               disabled={currentIndex === flashcards.length - 1}
-              className={`absolute right-0 p-2 z-10 transition-all duration-200 ${
+              className={`absolute right-0 top-0 bottom-0 w-16 z-10 flex items-center justify-center transition-all duration-200 rounded-r-lg ${
                 currentIndex === flashcards.length - 1 
                   ? "opacity-30 cursor-not-allowed" 
-                  : "opacity-60 hover:opacity-100 hover:translate-x-[4px] hover:text-primary cursor-pointer"
+                  : "bg-foreground/5 hover:bg-foreground/15 cursor-pointer group"
               }`}
               aria-label="Next"
             >
-              <ChevronRight className="w-8 h-8" />
+              <ChevronRight className={`w-8 h-8 transition-all duration-200 ${
+                currentIndex === flashcards.length - 1 
+                  ? "" 
+                  : "opacity-60 group-hover:opacity-100 group-hover:translate-x-[4px] group-hover:text-primary"
+              }`} />
             </button>
           </div>
 
