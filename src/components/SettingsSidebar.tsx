@@ -50,8 +50,8 @@ const SettingsSidebar = ({
   quizMode,
   onQuizModeChange,
 }: SettingsSidebarProps) => {
-  // Default to collapsed state
-  const [sidebarState, setSidebarState] = useState<SidebarState>('collapsed');
+  // Default to dot state (minimal circle)
+  const [sidebarState, setSidebarState] = useState<SidebarState>('dot');
 
   // Cycle through states: dot → collapsed → expanded → dot
   const cycleSidebarState = () => {
@@ -174,19 +174,20 @@ const SettingsSidebar = ({
     );
   }
 
-  // Collapsed state - icon-only sidebar
+  // Collapsed state - icon-only sidebar positioned to left of image, matching image height
   if (sidebarState === 'collapsed') {
     return (
       <TooltipProvider delayDuration={100}>
-        <div className="flex flex-col gap-[6px] bg-card/95 backdrop-blur-sm p-3 rounded-lg border shadow-lg">
-          {/* Row 1: Toggle button */}
-          <div className="flex items-center h-8">
+        <div className="absolute top-0 left-0 h-full -translate-x-full flex flex-col bg-card/95 backdrop-blur-sm p-2 rounded-l-lg border shadow-lg">
+          {/* Top section */}
+          <div className="flex flex-col gap-[6px]">
+            {/* Toggle button */}
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="w-9 h-8 p-0 -ml-1"
+                  className="w-9 h-8 p-0"
                   onClick={cycleSidebarState}
                 >
                   <ChevronRight className="w-4 h-4" />
@@ -196,125 +197,131 @@ const SettingsSidebar = ({
                 <p>Expand Settings</p>
               </TooltipContent>
             </Tooltip>
+
+            {/* Timer with popover */}
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="w-9 h-8 p-0 justify-center bg-card/80 text-muted-foreground hover:bg-muted"
+                >
+                  <Timer className="w-4 h-4" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent side="right" className="w-56 p-3">
+                <Label className="text-[10px] text-muted-foreground mb-2 block">
+                  Timer: {timerDuration}s
+                </Label>
+                <Slider
+                  value={[timerDuration]}
+                  onValueChange={([val]) => updateSetting("timerDuration", Math.round(val))}
+                  min={1}
+                  max={30}
+                  step={1}
+                  className="w-full"
+                />
+              </PopoverContent>
+            </Popover>
+
+            {/* Pinyin toggle */}
+            <IconButton
+              icon={showPinyin ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+              tooltip="Show Pinyin in Sentence"
+              onClick={() => updateSetting("showPinyin", !showPinyin)}
+              isActive={showPinyin}
+            />
+
+            {/* Quiz Pinyin toggle */}
+            <IconButton
+              icon={<Languages className="w-4 h-4" />}
+              tooltip="Show Pinyin in Quiz Options"
+              onClick={() => updateSetting("showQuizPinyin", !showQuizPinyin)}
+              isActive={showQuizPinyin}
+            />
+
+            {/* Auto-advance toggle */}
+            <IconButton
+              icon={<SkipForward className="w-4 h-4" />}
+              tooltip="Auto-Advance to Next Card"
+              onClick={() => updateSetting("autoAdvance", !autoAdvance)}
+              isActive={autoAdvance}
+            />
+
+            {/* Quiz Mode toggle */}
+            <IconButton
+              icon={<Lightbulb className="w-4 h-4" />}
+              tooltip="Quiz Mode"
+              onClick={() => onQuizModeChange(!quizMode)}
+              isActive={quizMode}
+            />
+
+            {/* Colors toggle */}
+            <IconButton
+              icon={<Palette className="w-4 h-4" />}
+              tooltip="Show Colors Before Answer"
+              onClick={() => updateSetting("showColorsEarly", !showColorsEarly)}
+              isActive={showColorsEarly}
+            />
           </div>
 
-          {/* Row 2: Timer with popover */}
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button
-                variant="outline"
-                size="sm"
-                className="w-9 h-8 p-0 justify-center bg-card/80 text-muted-foreground hover:bg-muted"
-              >
-                <Timer className="w-4 h-4" />
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent side="right" className="w-56 p-3">
-              <Label className="text-[10px] text-muted-foreground mb-2 block">
-                Timer: {timerDuration}s
-              </Label>
-              <Slider
-                value={[timerDuration]}
-                onValueChange={([val]) => updateSetting("timerDuration", Math.round(val))}
-                min={1}
-                max={30}
-                step={1}
-                className="w-full"
-              />
-            </PopoverContent>
-          </Popover>
+          {/* Spacer */}
+          <div className="flex-1" />
 
-          {/* Row 3: Pinyin toggle */}
-          <IconButton
-            icon={showPinyin ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
-            tooltip="Show Pinyin in Sentence"
-            onClick={() => updateSetting("showPinyin", !showPinyin)}
-            isActive={showPinyin}
-          />
+          {/* Bottom section - font sizes */}
+          <div className="flex flex-col gap-[6px]">
+            {/* Quiz font size with popover */}
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="w-9 h-8 p-0 justify-center bg-card/80 text-muted-foreground hover:bg-muted"
+                >
+                  <Type className="w-4 h-4" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent side="right" className="w-56 p-3">
+                <Label className="text-[10px] text-muted-foreground mb-2 block">
+                  Quiz: {(quizFontSize * 100).toFixed(0)}%
+                </Label>
+                <Slider
+                  value={[quizFontSize]}
+                  onValueChange={([val]) => updateSetting("quizFontSize", val)}
+                  min={0.5}
+                  max={2}
+                  step={0.1}
+                  className="w-full"
+                />
+              </PopoverContent>
+            </Popover>
 
-          {/* Row 4: Quiz Pinyin toggle */}
-          <IconButton
-            icon={<Languages className="w-4 h-4" />}
-            tooltip="Show Pinyin in Quiz Options"
-            onClick={() => updateSetting("showQuizPinyin", !showQuizPinyin)}
-            isActive={showQuizPinyin}
-          />
-
-          {/* Row 5: Auto-advance toggle */}
-          <IconButton
-            icon={<SkipForward className="w-4 h-4" />}
-            tooltip="Auto-Advance to Next Card"
-            onClick={() => updateSetting("autoAdvance", !autoAdvance)}
-            isActive={autoAdvance}
-          />
-
-          {/* Row 6: Quiz Mode toggle */}
-          <IconButton
-            icon={<Lightbulb className="w-4 h-4" />}
-            tooltip="Quiz Mode"
-            onClick={() => onQuizModeChange(!quizMode)}
-            isActive={quizMode}
-          />
-
-          {/* Row 7: Colors toggle */}
-          <IconButton
-            icon={<Palette className="w-4 h-4" />}
-            tooltip="Show Colors Before Answer"
-            onClick={() => updateSetting("showColorsEarly", !showColorsEarly)}
-            isActive={showColorsEarly}
-          />
-
-          {/* Row 7: Quiz font size with popover */}
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button
-                variant="outline"
-                size="sm"
-                className="w-9 h-8 p-0 justify-center bg-card/80 text-muted-foreground hover:bg-muted"
-              >
-                <Type className="w-4 h-4" />
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent side="right" className="w-56 p-3">
-              <Label className="text-[10px] text-muted-foreground mb-2 block">
-                Quiz: {(quizFontSize * 100).toFixed(0)}%
-              </Label>
-              <Slider
-                value={[quizFontSize]}
-                onValueChange={([val]) => updateSetting("quizFontSize", val)}
-                min={0.5}
-                max={2}
-                step={0.1}
-                className="w-full"
-              />
-            </PopoverContent>
-          </Popover>
-
-          {/* Row 8: Text font size with popover */}
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button
-                variant="outline"
-                size="sm"
-                className="w-9 h-8 p-0 justify-center bg-card/80 text-muted-foreground hover:bg-muted"
-              >
-                <Type className="w-3.5 h-3.5" />
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent side="right" className="w-56 p-3">
-              <Label className="text-[10px] text-muted-foreground mb-2 block">
-                Text: {(sentenceFontSize * 100).toFixed(0)}%
-              </Label>
-              <Slider
-                value={[sentenceFontSize]}
-                onValueChange={([val]) => updateSetting("sentenceFontSize", val)}
-                min={0.5}
-                max={2}
-                step={0.1}
-                className="w-full"
-              />
-            </PopoverContent>
-          </Popover>
+            {/* Text font size with popover */}
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="w-9 h-8 p-0 justify-center bg-card/80 text-muted-foreground hover:bg-muted"
+                >
+                  <Type className="w-3.5 h-3.5" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent side="right" className="w-56 p-3">
+                <Label className="text-[10px] text-muted-foreground mb-2 block">
+                  Text: {(sentenceFontSize * 100).toFixed(0)}%
+                </Label>
+                <Slider
+                  value={[sentenceFontSize]}
+                  onValueChange={([val]) => updateSetting("sentenceFontSize", val)}
+                  min={0.5}
+                  max={2}
+                  step={0.1}
+                  className="w-full"
+                />
+              </PopoverContent>
+            </Popover>
+          </div>
         </div>
       </TooltipProvider>
     );

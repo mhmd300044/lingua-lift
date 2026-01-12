@@ -142,7 +142,7 @@ const FlashcardGame = () => {
       {/* Main content - centered */}
       <div className="flex flex-col py-4 px-4">
         {/* Image container with overlays */}
-        <div className="relative w-full max-w-2xl mx-auto aspect-[4/3] overflow-hidden border-4 border-foreground/10 bg-card animate-fade-in rounded-lg">
+        <div className="relative w-full max-w-2xl mx-auto aspect-[4/3] border-4 border-foreground/10 bg-card animate-fade-in rounded-lg">
           <img
             src={currentCard.imageUrl}
             alt={currentCard.englishSentence}
