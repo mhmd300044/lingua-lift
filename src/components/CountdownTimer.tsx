@@ -5,9 +5,10 @@ interface CountdownTimerProps {
   isRunning: boolean;
   onComplete: () => void;
   onToggle?: () => void;
+  showStart?: boolean;
 }
 
-const CountdownTimer = ({ seconds, isRunning, onComplete, onToggle }: CountdownTimerProps) => {
+const CountdownTimer = ({ seconds, isRunning, onComplete, onToggle, showStart = false }: CountdownTimerProps) => {
   const [currentSecond, setCurrentSecond] = useState(seconds);
   const [progress, setProgress] = useState(100);
   const hasCompletedRef = useRef(false);
@@ -119,20 +120,20 @@ const CountdownTimer = ({ seconds, isRunning, onComplete, onToggle }: CountdownT
           className="timer-circle"
           style={{ transition: 'stroke-dashoffset 100ms linear' }}
         />
-        {/* Pause indicator when not running */}
-        {!isRunning && !hasCompletedRef.current && (
+        {/* Pause indicator when not running (not shown when showStart is active) */}
+        {!isRunning && !hasCompletedRef.current && !showStart && (
           <>
             <rect x="42" y="38" width="5" height="24" fill="hsl(var(--primary-foreground))" rx="1" />
             <rect x="53" y="38" width="5" height="24" fill="hsl(var(--primary-foreground))" rx="1" />
           </>
         )}
       </svg>
-      {/* Number */}
+      {/* Number or Start text */}
       <span 
-        key={currentSecond}
-        className={`relative z-10 text-4xl font-bold text-primary-foreground ${isRunning ? 'animate-countdown-pulse' : ''}`}
+        key={showStart ? 'start' : currentSecond}
+        className={`relative z-10 font-bold text-primary-foreground ${isRunning ? 'animate-countdown-pulse' : ''} ${showStart ? 'text-xl' : 'text-4xl'}`}
       >
-        {!isRunning && currentSecond > 0 ? '' : currentSecond}
+        {showStart ? 'Start' : (!isRunning && currentSecond > 0 ? '' : currentSecond)}
       </span>
     </div>
   );
