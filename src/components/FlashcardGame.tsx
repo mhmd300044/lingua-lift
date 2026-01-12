@@ -298,7 +298,7 @@ const FlashcardGame = () => {
 
         {/* Content below image - dynamic height based on imageRatio setting */}
         <div 
-          className="flex flex-col items-center justify-center gap-0.5 sm:gap-1 w-full max-w-2xl mx-auto shrink pt-px overflow-auto"
+          className="flex flex-col items-center justify-start gap-0.5 sm:gap-1 w-full max-w-2xl mx-auto shrink pt-0 overflow-auto"
           style={{ flexBasis: `${100 - imageRatio}%` }}
         >
           {/* Sentences with navigation arrows */}
