@@ -189,9 +189,8 @@ const FlashcardGame = () => {
     >
       {/* Main content - fills viewport with minimal padding */}
       <div className="flex flex-col flex-1 min-h-0 pt-0.5 pb-0 px-0.5 sm:pt-1 sm:pb-0 sm:px-1">
-        {/* Image container with overlays - larger responsive height */}
-        <div className="relative w-full max-w-2xl mx-auto flex-shrink-0 border-4 border-foreground/10 bg-card animate-fade-in rounded-lg overflow-hidden"
-          style={{ height: 'clamp(150px, 45vh, 500px)' }}>
+        {/* Image container with overlays - flexible height */}
+        <div className="relative w-full max-w-2xl mx-auto flex-1 min-h-0 border-4 border-foreground/10 bg-card animate-fade-in rounded-lg overflow-hidden">
           <img
             src={currentCard.imageUrl}
             alt={currentCard.englishSentence}
@@ -232,8 +231,8 @@ const FlashcardGame = () => {
           />
         </div>
 
-        {/* Content below image - flex-1 to fill remaining space, minimal gap */}
-        <div className="flex flex-col items-center justify-center gap-0.5 sm:gap-1 w-full max-w-2xl mx-auto flex-1 min-h-0 overflow-y-auto">
+        {/* Content below image - fit to remaining space, no scroll */}
+        <div className="flex flex-col items-center justify-center gap-0.5 sm:gap-1 w-full max-w-2xl mx-auto flex-shrink-0 pt-px sm:pt-0.5">
           {/* Sentences with navigation arrows */}
           <div className="relative w-full flex items-center flex-shrink-0">
             {/* Left arrow - extended clickable area */}
