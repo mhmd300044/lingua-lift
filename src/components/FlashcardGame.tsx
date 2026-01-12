@@ -5,12 +5,13 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { flashcards } from "@/data/flashcards";
 import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
+import { useSettings } from "@/hooks/useSettings";
 import CountdownTimer from "./CountdownTimer";
 import ChineseSentence from "./ChineseSentence";
 import EnglishSentence from "./EnglishSentence";
 import QuizOptions from "./QuizOptions";
 import VoiceControls from "./VoiceControls";
-import GameSettings from "./GameSettings";
+import SettingsSidebar from "./SettingsSidebar";
 
 const FlashcardGame = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -18,14 +19,18 @@ const FlashcardGame = () => {
   const [showAnswer, setShowAnswer] = useState(false);
   const [quizMode, setQuizMode] = useState(false);
   const [timerKey, setTimerKey] = useState(0);
-  const [timerDuration, setTimerDuration] = useState(4); // Default 4 seconds
-  const [showPinyin, setShowPinyin] = useState(false);
-  const [showQuizPinyin, setShowQuizPinyin] = useState(false);
-  const [autoAdvance, setAutoAdvance] = useState(false);
-  const [showColorsEarly, setShowColorsEarly] = useState(false);
-  const [quizFontSize, setQuizFontSize] = useState(1.3);
-  const [sentenceFontSize, setSentenceFontSize] = useState(1.1);
   const hasStarted = useRef(false);
+
+  const { settings, updateSetting, resetToDefaults } = useSettings();
+  const {
+    timerDuration,
+    showPinyin,
+    showQuizPinyin,
+    autoAdvance,
+    showColorsEarly,
+    quizFontSize,
+    sentenceFontSize,
+  } = settings;
 
   const currentCard = flashcards[currentIndex];
   
@@ -147,39 +152,28 @@ const FlashcardGame = () => {
         />
       </div>
 
-      {/* Progress indicator and timer settings */}
-      <div className="fixed top-4 left-4 flex flex-col gap-2">
-        <div className="flex items-center gap-2">
-          <span className="text-sm font-medium text-muted-foreground">
-            {currentIndex + 1} / {flashcards.length}
-          </span>
-          <div className="flex gap-1">
-            {flashcards.map((_, index) => (
-              <div
-                key={index}
-                className={`w-2 h-2 rounded-full transition-colors ${
-                  index === currentIndex ? "bg-primary" : "bg-muted"
-                }`}
-              />
-            ))}
-          </div>
+      {/* Settings sidebar */}
+      <SettingsSidebar
+        settings={settings}
+        updateSetting={updateSetting}
+        resetToDefaults={resetToDefaults}
+      />
+
+      {/* Progress indicator */}
+      <div className="fixed top-20 left-4 flex items-center gap-2">
+        <span className="text-sm font-medium text-muted-foreground">
+          {currentIndex + 1} / {flashcards.length}
+        </span>
+        <div className="flex gap-1">
+          {flashcards.map((_, index) => (
+            <div
+              key={index}
+              className={`w-2 h-2 rounded-full transition-colors ${
+                index === currentIndex ? "bg-primary" : "bg-muted"
+              }`}
+            />
+          ))}
         </div>
-        <GameSettings 
-          timerDuration={timerDuration} 
-          setTimerDuration={setTimerDuration}
-          showPinyin={showPinyin}
-          setShowPinyin={setShowPinyin}
-          showQuizPinyin={showQuizPinyin}
-          setShowQuizPinyin={setShowQuizPinyin}
-          autoAdvance={autoAdvance}
-          setAutoAdvance={setAutoAdvance}
-          showColorsEarly={showColorsEarly}
-          setShowColorsEarly={setShowColorsEarly}
-          quizFontSize={quizFontSize}
-          setQuizFontSize={setQuizFontSize}
-          sentenceFontSize={sentenceFontSize}
-          setSentenceFontSize={setSentenceFontSize}
-        />
       </div>
 
       {/* Main content */}
