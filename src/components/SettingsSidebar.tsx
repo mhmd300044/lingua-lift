@@ -188,7 +188,7 @@ const SettingsSidebar = ({
             isActive={showColorsEarly}
           />
 
-          {/* Font size sliders with popover */}
+          {/* Quiz font size - separate icon with popover */}
           <Popover>
             <PopoverTrigger asChild>
               <Button
@@ -199,35 +199,44 @@ const SettingsSidebar = ({
                 <Type className="w-4 h-4" />
               </Button>
             </PopoverTrigger>
-            <PopoverContent side="right" className="w-48 p-3">
-              <div className="flex flex-col gap-3">
-                <div>
-                  <Label className="text-xs text-muted-foreground mb-2 block">
-                    Quiz: {(quizFontSize * 100).toFixed(0)}%
-                  </Label>
-                  <Slider
-                    value={[quizFontSize]}
-                    onValueChange={([val]) => updateSetting("quizFontSize", val)}
-                    min={0.5}
-                    max={2}
-                    step={0.1}
-                    className="w-full"
-                  />
-                </div>
-                <div>
-                  <Label className="text-xs text-muted-foreground mb-2 block">
-                    Text: {(sentenceFontSize * 100).toFixed(0)}%
-                  </Label>
-                  <Slider
-                    value={[sentenceFontSize]}
-                    onValueChange={([val]) => updateSetting("sentenceFontSize", val)}
-                    min={0.5}
-                    max={2}
-                    step={0.1}
-                    className="w-full"
-                  />
-                </div>
-              </div>
+            <PopoverContent side="right" className="w-56 p-3">
+              <Label className="text-[10px] text-muted-foreground mb-2 block">
+                Quiz: {(quizFontSize * 100).toFixed(0)}%
+              </Label>
+              <Slider
+                value={[quizFontSize]}
+                onValueChange={([val]) => updateSetting("quizFontSize", val)}
+                min={0.5}
+                max={2}
+                step={0.1}
+                className="w-full"
+              />
+            </PopoverContent>
+          </Popover>
+
+          {/* Text font size - separate icon with popover */}
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-9 h-9 p-0 justify-center bg-card/80 text-muted-foreground hover:bg-muted"
+              >
+                <Type className="w-3.5 h-3.5" />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent side="right" className="w-56 p-3">
+              <Label className="text-[10px] text-muted-foreground mb-2 block">
+                Text: {(sentenceFontSize * 100).toFixed(0)}%
+              </Label>
+              <Slider
+                value={[sentenceFontSize]}
+                onValueChange={([val]) => updateSetting("sentenceFontSize", val)}
+                min={0.5}
+                max={2}
+                step={0.1}
+                className="w-full"
+              />
             </PopoverContent>
           </Popover>
         </div>
@@ -237,7 +246,7 @@ const SettingsSidebar = ({
 
   return (
     <TooltipProvider delayDuration={100}>
-      <div className="fixed top-4 left-4 flex flex-col gap-2 z-50 bg-card/95 backdrop-blur-sm p-3 rounded-lg border shadow-lg max-w-[220px]">
+      <div className="fixed top-4 left-4 flex flex-col gap-2 z-50 bg-card/95 backdrop-blur-sm p-3 rounded-lg border shadow-lg w-[280px]">
         {/* Header with collapse button at top-left for consistent position */}
         <div className="flex items-center gap-2 mb-1">
           <Tooltip>
@@ -355,62 +364,56 @@ const SettingsSidebar = ({
           tooltip="Show color hints before or after revealing the answer"
         />
 
-        {/* Font size sliders */}
-        <div className="flex flex-col gap-2 bg-muted/50 px-3 py-2 rounded-md">
-          <div className="flex items-center gap-2">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Type className="w-4 h-4 text-muted-foreground cursor-help" />
-              </TooltipTrigger>
-              <TooltipContent side="right">
-                <p>Quiz Font Size</p>
-                <p className="text-xs text-muted-foreground">
-                  Size of text in quiz options
-                </p>
-              </TooltipContent>
-            </Tooltip>
-            <Label className="text-xs font-medium text-muted-foreground w-10">
-              Quiz:
-            </Label>
-            <Slider
-              value={[quizFontSize]}
-              onValueChange={([val]) => updateSetting("quizFontSize", val)}
-              min={0.5}
-              max={2}
-              step={0.1}
-              className="flex-1"
-            />
-            <span className="text-xs font-medium w-10 text-right">
-              {(quizFontSize * 100).toFixed(0)}%
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Type className="w-4 h-4 text-muted-foreground cursor-help" />
-              </TooltipTrigger>
-              <TooltipContent side="right">
-                <p>Sentence Font Size</p>
-                <p className="text-xs text-muted-foreground">
-                  Size of Chinese/English sentences
-                </p>
-              </TooltipContent>
-            </Tooltip>
-            <Label className="text-xs font-medium text-muted-foreground w-10">
-              Text:
-            </Label>
-            <Slider
-              value={[sentenceFontSize]}
-              onValueChange={([val]) => updateSetting("sentenceFontSize", val)}
-              min={0.5}
-              max={2}
-              step={0.1}
-              className="flex-1"
-            />
-            <span className="text-xs font-medium w-10 text-right">
-              {(sentenceFontSize * 100).toFixed(0)}%
-            </span>
-          </div>
+        {/* Quiz font size slider */}
+        <div className="flex items-center gap-2 bg-muted/50 px-3 py-1.5 rounded-md">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Type className="w-4 h-4 text-muted-foreground cursor-help shrink-0" />
+            </TooltipTrigger>
+            <TooltipContent side="right">
+              <p>Quiz Font Size</p>
+            </TooltipContent>
+          </Tooltip>
+          <Label className="text-[10px] font-medium text-muted-foreground shrink-0">
+            Quiz:
+          </Label>
+          <Slider
+            value={[quizFontSize]}
+            onValueChange={([val]) => updateSetting("quizFontSize", val)}
+            min={0.5}
+            max={2}
+            step={0.1}
+            className="flex-1 min-w-[120px]"
+          />
+          <span className="text-[10px] font-medium w-8 text-right shrink-0">
+            {(quizFontSize * 100).toFixed(0)}%
+          </span>
+        </div>
+
+        {/* Text font size slider */}
+        <div className="flex items-center gap-2 bg-muted/50 px-3 py-1.5 rounded-md">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Type className="w-4 h-4 text-muted-foreground cursor-help shrink-0" />
+            </TooltipTrigger>
+            <TooltipContent side="right">
+              <p>Sentence Font Size</p>
+            </TooltipContent>
+          </Tooltip>
+          <Label className="text-[10px] font-medium text-muted-foreground shrink-0">
+            Text:
+          </Label>
+          <Slider
+            value={[sentenceFontSize]}
+            onValueChange={([val]) => updateSetting("sentenceFontSize", val)}
+            min={0.5}
+            max={2}
+            step={0.1}
+            className="flex-1 min-w-[120px]"
+          />
+          <span className="text-[10px] font-medium w-8 text-right shrink-0">
+            {(sentenceFontSize * 100).toFixed(0)}%
+          </span>
         </div>
       </div>
     </TooltipProvider>
