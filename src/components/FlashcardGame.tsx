@@ -143,16 +143,16 @@ const FlashcardGame = () => {
     <div className="min-h-screen bg-background flex flex-col overflow-auto">
       {/* Main content - centered */}
       <div className="flex flex-col py-4 px-4">
-        {/* Image container with settings sidebar */}
-        <div className="relative w-full max-w-2xl mx-auto aspect-[4/3] border-4 border-foreground/10 bg-card animate-fade-in rounded-lg overflow-hidden">
+        {/* Image container with overlays */}
+        <div className="relative w-full max-w-2xl mx-auto aspect-[4/3] border-4 border-foreground/10 bg-card animate-fade-in rounded-lg">
           <img
             src={currentCard.imageUrl}
             alt={currentCard.englishSentence}
             className="w-full h-full object-cover"
           />
           
-          {/* Settings sidebar - toggle button outside, content overlays image */}
-          <div className="absolute top-0 left-0 z-50 h-full">
+          {/* Settings sidebar - positioned at upper left corner of image */}
+          <div className="absolute top-2 left-2 z-50">
             <SettingsSidebar
               settings={settings}
               updateSetting={updateSetting}
