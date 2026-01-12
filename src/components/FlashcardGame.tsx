@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { flashcards as defaultFlashcards, Flashcard } from "@/data/flashcards";
 import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
 import { useSettings } from "@/hooks/useSettings";
+import { useSwipe } from "@/hooks/useSwipe";
 import CountdownTimer from "./CountdownTimer";
 import ChineseSentence from "./ChineseSentence";
 import EnglishSentence from "./EnglishSentence";
@@ -175,8 +176,18 @@ const FlashcardGame = () => {
     }
   }, [currentIndex, flashcards.length, stop]);
 
+  // Swipe handlers for mobile navigation
+  const swipeHandlers = useSwipe({
+    onSwipeLeft: goToNext,
+    onSwipeRight: goToPrevious,
+    minSwipeDistance: 50,
+  });
+
   return (
-    <div className="h-screen w-screen bg-background flex flex-col overflow-hidden">
+    <div 
+      className="h-screen w-screen bg-background flex flex-col overflow-hidden"
+      {...swipeHandlers}
+    >
       {/* Main content - fills viewport */}
       <div className="flex flex-col flex-1 min-h-0 p-2 sm:p-4">
         {/* Image container with overlays - responsive height */}
