@@ -53,13 +53,22 @@ const ImageGeneratorButton = ({
     if (!generatedImageUrl) return;
 
     try {
-      // Save the custom image to the database
+      // Get current user
+      const { data: { user } } = await supabase.auth.getUser();
+      
+      if (!user) {
+        toast.error("Please sign in to save custom images.");
+        return;
+      }
+
+      // Save the custom image to the database with user ownership
       const { error } = await supabase
         .from("flashcard_custom_images")
         .upsert({
           flashcard_id: flashcardId,
           image_url: generatedImageUrl,
           english_sentence: englishSentence,
+          user_id: user.id,
         }, {
           onConflict: "flashcard_id",
         });
