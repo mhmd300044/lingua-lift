@@ -5,6 +5,7 @@ import { flashcards as defaultFlashcards, Flashcard } from "@/data/flashcards";
 import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
 import { useSettings } from "@/hooks/useSettings";
 import { useSwipe } from "@/hooks/useSwipe";
+import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import CountdownTimer from "./CountdownTimer";
 import ChineseSentence from "./ChineseSentence";
@@ -14,8 +15,10 @@ import VoiceControls from "./VoiceControls";
 import SettingsSidebar from "./SettingsSidebar";
 import ProgressBar from "./ProgressBar";
 import ImageGeneratorButton from "./ImageGeneratorButton";
+import UserMenu from "./UserMenu";
 
 const FlashcardGame = () => {
+  const { user } = useAuth();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isTimerRunning, setIsTimerRunning] = useState(false);
   const [showAnswer, setShowAnswer] = useState(false);
@@ -137,9 +140,14 @@ const FlashcardGame = () => {
     }
   }, [currentIndex, quizMode, startRound, showAnswer]);
 
-  // Load saved custom images from database on mount
+  // Load saved custom images from database on mount (only if user is logged in)
   useEffect(() => {
     const loadCustomImages = async () => {
+      if (!user) {
+        setCustomImages({});
+        return;
+      }
+
       try {
         const { data, error } = await supabase
           .from("flashcard_custom_images")
@@ -163,7 +171,7 @@ const FlashcardGame = () => {
     };
 
     loadCustomImages();
-  }, []);
+  }, [user]);
 
   // Auto-start quiz mode immediately
   useEffect(() => {
@@ -265,8 +273,9 @@ const FlashcardGame = () => {
             />
           </div>
 
-          {/* Image generator button - top right corner */}
-          <div className="absolute top-2 right-2 z-50">
+          {/* User menu - top right corner above image generator */}
+          <div className="absolute top-2 right-2 z-50 flex items-center gap-2">
+            <UserMenu />
             <ImageGeneratorButton
               flashcardId={currentCard.id}
               englishSentence={currentCard.englishSentence}
