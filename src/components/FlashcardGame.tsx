@@ -235,11 +235,25 @@ const FlashcardGame = () => {
 
   return (
     <div 
-      className="h-screen w-screen bg-background flex flex-col overflow-hidden"
+      className="h-screen w-screen bg-background flex flex-col overflow-hidden relative"
       {...swipeHandlers}
     >
-      {/* Main content - fills viewport with minimal padding */}
-      <div className="flex flex-col flex-1 min-h-0 pt-0.5 pb-0 px-0.5 sm:pt-1 sm:pb-0 sm:px-1">
+      {/* Settings sidebar - positioned fixed so it can extend beyond image */}
+      <div className="absolute top-2 left-2 z-[100]">
+        <SettingsSidebar
+          settings={settings}
+          updateSetting={updateSetting}
+          resetToDefaults={resetToDefaults}
+          quizMode={quizMode}
+          onQuizModeChange={handleQuizModeChange}
+          onExcelUpload={handleExcelUpload}
+          hasCustomData={customFlashcards !== null}
+          onClearCustomData={handleClearCustomData}
+        />
+      </div>
+
+      {/* Main content - fills viewport with no padding */}
+      <div className="flex flex-col flex-1 min-h-0 pt-0 pb-0 px-0.5 sm:px-1">
         {/* Image container with overlays - dynamic height based on imageRatio setting */}
         <div 
           className="relative w-full max-w-2xl mx-auto shrink-0 border-4 border-foreground/10 bg-card animate-fade-in rounded-lg overflow-hidden"
@@ -250,21 +264,6 @@ const FlashcardGame = () => {
             alt={currentCard.englishSentence}
             className="w-full h-full object-cover"
           />
-          
-          {/* Settings sidebar - positioned at upper left corner of image */}
-          <div className="absolute top-2 left-2 z-50">
-            <SettingsSidebar
-              settings={settings}
-              updateSetting={updateSetting}
-              resetToDefaults={resetToDefaults}
-              quizMode={quizMode}
-              onQuizModeChange={handleQuizModeChange}
-              onExcelUpload={handleExcelUpload}
-              hasCustomData={customFlashcards !== null}
-              onClearCustomData={handleClearCustomData}
-            />
-          </div>
-
           {/* Image generator button - top right corner */}
           <div className="absolute top-2 right-2 z-50">
             <ImageGeneratorButton
