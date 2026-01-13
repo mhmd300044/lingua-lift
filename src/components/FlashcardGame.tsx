@@ -298,8 +298,7 @@ const FlashcardGame = () => {
 
         {/* Content below image - dynamic height based on imageRatio setting */}
         <div 
-          className="flex flex-col items-center justify-start gap-0.5 sm:gap-1 w-full max-w-2xl mx-auto shrink pt-0 overflow-auto"
-          style={{ flexBasis: `${100 - imageRatio}%` }}
+          className="flex flex-col items-center justify-between w-full max-w-2xl mx-auto flex-1 pt-0 pb-2 overflow-auto"
         >
           {/* Sentences with navigation arrows */}
           <div className="relative w-full flex items-center flex-shrink-0">
@@ -322,13 +321,13 @@ const FlashcardGame = () => {
             </button>
 
             {/* Content */}
-            <div className="flex flex-col items-center gap-2 sm:gap-4 w-full px-12 sm:px-16">
+            <div className="flex flex-col items-center gap-4 sm:gap-6 w-full px-12 sm:px-16 py-2 sm:py-4">
               {/* English sentence */}
               <EnglishSentence flashcard={currentCard} showAnswer={showAnswer} showColorsEarly={showColorsEarly} fontSize={sentenceFontSize} />
 
               {/* Timer or Quiz options */}
               {!quizMode && (
-                <div className="h-20 sm:h-28 flex items-center justify-center">
+                <div className="h-24 sm:h-32 flex items-center justify-center">
                   <CountdownTimer
                     key={timerKey}
                     seconds={timerDuration}
